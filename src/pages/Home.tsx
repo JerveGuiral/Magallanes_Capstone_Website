@@ -11,7 +11,7 @@ import { MunicipalStats } from '../components/home/MunicipalStats';
 import { MeetMagi } from '../components/home/MeetMagi';
 import { usePageTitle } from '../lib/usePageTitle';
 import { Reveal } from '../components/Reveal';
-import { Picture } from '../components/ui/Picture';
+import { Picture, TransparencySealImage } from '../components/ui/Picture';
 import { adminService, type NewsAnnouncement, type ServiceItem } from '../services/adminService';
 import { DESTINATIONS, TOURISM_CREDITS } from '../data/tourism';
 import { LGU_CONTACT, EMERGENCY_HOTLINES } from '../data/site';
@@ -43,6 +43,13 @@ const SERVICE_TEASER_COUNT = 6;
 
 /* Icon-tile tones (index.css), rotated so neighbours in a 2- or 3-column grid differ. */
 const TONES = ['tone-blue', 'tone-green', 'tone-gold', 'tone-red'] as const;
+
+const ACCOUNTABILITY = [
+  { label: 'Full disclosure documents', detail: 'Budgets, financial statements and reports', to: '/transparency' },
+  { label: "Citizen's Charter", detail: 'Requirements, fees and processing time per service', to: '/citizens-charter' },
+  { label: 'Bids & awards', detail: 'Invitations to bid and notices of award', to: '/bids' },
+  { label: 'Freedom of Information', detail: 'How to request a public record', to: '/foi' },
+];
 
 function ServiceTileSkeleton() {
   return (
@@ -199,6 +206,44 @@ export function Home() {
               ))
             )}
           </ul>
+        </div>
+      </section>
+
+      {/* ---- Transparency Seal ----
+          The government website template requires the Transparency Seal "prominently" on the
+          main page, 250 x 250 and linked to the Transparency page (GWTD v1.6, 3.1.5). */}
+      <section className="w-full border-b border-hairline bg-white py-14 lg:py-section" aria-labelledby="transparency-seal-title">
+        <div className="container-page grid items-center gap-10 md:grid-cols-[auto_1fr] lg:gap-16">
+          <Link to="/transparency" className="mx-auto block w-[200px] rounded-full sm:w-[250px]">
+            <TransparencySealImage className="h-auto w-full" />
+            <span className="sr-only">Open the Transparency Seal page</span>
+          </Link>
+
+          <div>
+            <div id="transparency-seal-title">
+              <SectionHeading
+                eyebrow="Transparency & accountability"
+                title="Transparency Seal"
+                description="The municipality posts its budgets, financial reports, procurement records and frontline service standards for anyone to read, in line with the Transparency Seal provision of the General Appropriations Act and the DILG Full Disclosure Policy."
+              />
+            </div>
+            <ul className="mt-7 grid gap-3 sm:grid-cols-2">
+              {ACCOUNTABILITY.map(({ label, detail, to }) => (
+                <li key={to}>
+                  <Link to={to} className="card card-interactive group flex h-full items-center gap-3 p-4">
+                    <span className="min-w-0 flex-1">
+                      <span className="block font-sans text-[0.9375rem] font-bold text-brand-800">{label}</span>
+                      <span className="mt-0.5 block text-[0.8125rem] leading-snug text-ink-muted">{detail}</span>
+                    </span>
+                    <ArrowRightIcon
+                      className="h-4 w-4 shrink-0 text-ink-subtle transition-all duration-150 ease-gov group-hover:translate-x-0.5 group-hover:text-brand-600"
+                      aria-hidden="true"
+                    />
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
         </div>
       </section>
 

@@ -1,43 +1,32 @@
 import React from 'react';
 import { NavLink, useLocation, Link } from 'react-router-dom';
-import { MenuIcon, XIcon, ChevronDownIcon } from 'lucide-react';
-import { NAV_LINKS, type NavItem } from '../../data/site';
+import { MenuIcon, XIcon } from 'lucide-react';
+import { NAV_LINKS, SITE } from '../../data/site';
 import { SiteSearch } from '../search/SiteSearch';
 import { SocialLinks } from './SocialLinks';
 import { SealImage } from '../ui/Picture';
+import { PhilippineTime } from './PhilippineTime';
 
 /**
- * Two-tier government masthead.
+ * The masthead of the DICT government website template: the seal, then "Republic of the
+ * Philippines", a rule, the province and the municipality (GWTD v1.6, 3.1.5). The navigation
+ * menu lives in the dark top bar above it (UtilityBar), so there is one header and one menu.
  *
- *   1. Masthead — seal, wordmark and search.
- *        · Desktop: scrolls away. It is identity, not navigation, and the nav
- *          bar below it keeps the links reachable.
- *        · Mobile: STICKS, and compacts once scrolled. There is no nav bar
- *          under 1024px, so leaving it static stranded phone users with no way
- *          to navigate without scrolling back to the top of the document.
- *   2. Navigation — a light bar that sticks. Desktop only. It was deep teal;
- *      white reads friendlier and lets the seal and photos carry the colour.
+ *   · Desktop: the masthead scrolls away; the top bar, with the menu, stays pinned.
+ *   · Phones and tablets: the top bar scrolls away and the masthead stays pinned, compacting
+ *     once scrolled, with the search and the menu button.
  *
- * The active
- * nav item gets a seal-blue underline.
+ * Rendered straight into the page layout (no wrapper element): a sticky element only sticks
+ * within its parent, and inside a header-sized wrapper it scrolled away with the wrapper.
  */
-
-function isGroupActive(item: NavItem, pathname: string) {
-  return Boolean(item.children?.some((child) => pathname === child.to.split('#')[0]));
-}
-
 export function Header() {
   const [open, setOpen] = React.useState(false);
-  const [openGroup, setOpenGroup] = React.useState<string | null>(null);
-  /* One ref per group, keyed by label. The previous single-ref implementation
-   * only worked because exactly one group existed; adding a second would have
-   * made outside-click close the wrong menu. */
-  const groupRefs = React.useRef<Record<string, HTMLLIElement | null>>({});
+  const [menuTop, setMenuTop] = React.useState(0);
+  const mastheadRef = React.useRef<HTMLElement>(null);
   const { pathname } = useLocation();
 
-  /* Drives the compact state of the sticky mobile masthead. Threshold is past
-   * the utility bar so the header does not shrink the instant you nudge the
-   * page. Passive listener — this must never block scrolling. */
+  /* Drives the compact state of the pinned phone masthead. Passive listener — this must never
+   * block scrolling. */
   const [condensed, setCondensed] = React.useState(false);
   React.useEffect(() => {
     const onScroll = () => setCondensed(window.scrollY > 72);
@@ -46,49 +35,42 @@ export function Header() {
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
-  React.useEffect(() => {
-    setOpenGroup(null);
-    setOpen(false);
-  }, [pathname]);
+  React.useEffect(() => setOpen(false), [pathname]);
 
-  React.useEffect(() => {
-    if (!openGroup) return;
-    const onPointerDown = (e: MouseEvent) => {
-      const el = groupRefs.current[openGroup];
-      if (el && !el.contains(e.target as Node)) setOpenGroup(null);
-    };
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setOpenGroup(null);
-    };
-    document.addEventListener('mousedown', onPointerDown);
-    document.addEventListener('keydown', onKeyDown);
-    return () => {
-      document.removeEventListener('mousedown', onPointerDown);
-      document.removeEventListener('keydown', onKeyDown);
-    };
-  }, [openGroup]);
-
+  /* The open phone menu covers the page below the masthead and scrolls on its own; the page
+   * behind it is locked. Its top is measured, because the masthead is taller at the top of the
+   * page than once compacted. */
   React.useEffect(() => {
     if (!open) return;
+    const place = () => setMenuTop(Math.max(0, mastheadRef.current?.getBoundingClientRect().bottom ?? 0));
+    place();
     const prev = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setOpen(false);
+    };
+    window.addEventListener('resize', place);
+    document.addEventListener('keydown', onKeyDown);
     return () => {
       document.body.style.overflow = prev;
+      window.removeEventListener('resize', place);
+      document.removeEventListener('keydown', onKeyDown);
     };
   }, [open]);
 
-  const topLinkClass = (active: boolean) =>
-    `relative flex items-center gap-1.5 px-3.5 py-3.5 font-sans text-[0.9375rem] font-semibold transition-colors duration-150 ${
-      active ? 'text-brand-700' : 'text-ink-light hover:text-brand-700'
-    } after:absolute after:inset-x-3 after:bottom-0 after:h-[3px] after:rounded-t-sm after:transition-colors after:duration-150 ${
-      active ? 'after:bg-brand-500' : 'after:bg-transparent hover:after:bg-brand-200'
-    }`;
+  /* The full desktop menu is in the top bar from 1024px; close the phone menu if the window grows. */
+  React.useEffect(() => {
+    const wide = window.matchMedia('(min-width: 1024px)');
+    const onChange = () => wide.matches && setOpen(false);
+    wide.addEventListener('change', onChange);
+    return () => wide.removeEventListener('change', onChange);
+  }, []);
 
   return (
-    <header className="w-full">
-      {/* ---- Masthead: identity + search ---- */}
-      <div
-        className={`sticky top-0 z-40 w-full border-b border-hairline bg-white/95 backdrop-blur transition-shadow duration-200 ease-gov lg:static lg:backdrop-blur-none ${
+    <>
+      <header
+        ref={mastheadRef}
+        className={`sticky top-0 z-40 w-full border-b border-hairline bg-white/95 backdrop-blur transition-shadow duration-200 ease-gov lg:static lg:bg-white lg:backdrop-blur-none ${
           condensed ? 'shadow-card lg:shadow-none' : ''
         }`}
       >
@@ -98,35 +80,51 @@ export function Header() {
           }`}
         >
           <NavLink to="/" className="flex items-center gap-3.5" aria-label="Municipality of Magallanes — home">
+            {/* The template caps the logo at 100px tall; this one is 80px on desktop. */}
             <SealImage
               alt="Municipal seal of Magallanes, Agusan del Norte"
               priority
-              className={`shrink-0 object-contain transition-all duration-200 ease-gov lg:h-[3.75rem] lg:w-[3.75rem] ${
+              className={`shrink-0 object-contain transition-all duration-200 ease-gov lg:h-20 lg:w-20 ${
                 condensed ? 'h-10 w-10' : 'h-14 w-14'
               }`}
             />
+            {/* The masthead lines of the government website template, in its order: "Republic of
+                the Philippines", a rule, the department (here the province), the agency name.
+                The compacted phone masthead keeps only the name. */}
             <span className="leading-tight">
-              <span className="block font-display text-[0.9375rem] font-extrabold tracking-[-0.015em] text-brand-800 min-[360px]:text-[1.0625rem] sm:text-xl">
-                Municipality of Magallanes
-              </span>
-              {/* Dropped on the narrowest phones (under 360px), where the title already takes
-                  two lines and the province line made the header four lines tall. */}
               <span
-                className={`mt-0.5 items-center gap-2 text-xs text-ink-muted max-[359px]:!hidden sm:text-[0.8125rem] lg:flex ${
-                  condensed ? 'hidden lg:flex' : 'flex'
+                className={`font-sans text-[0.625rem] font-bold uppercase tracking-[0.12em] text-ink-muted sm:text-[0.6875rem] lg:block ${
+                  condensed ? 'hidden' : 'block'
                 }`}
               >
+                Republic of the Philippines
+              </span>
+              <span
+                className={`my-1 h-px w-full max-w-[15rem] bg-ink-muted/40 lg:my-1.5 lg:block ${condensed ? 'hidden' : 'block'}`}
+                aria-hidden="true"
+              />
+              {/* Dropped on the narrowest phones (under 360px), where the name already takes two lines. */}
+              <span className={`text-xs text-ink-muted max-[359px]:!hidden sm:text-[0.8125rem] lg:block ${condensed ? 'hidden' : 'block'}`}>
                 Province of Agusan del Norte
-                <span className="hidden h-3 w-px bg-hairline sm:block" aria-hidden="true" />
-                <span className="hidden font-sans text-[0.6875rem] font-bold uppercase tracking-[0.08em] text-accent-700 sm:block">
-                  Republic of the Philippines
-                </span>
+              </span>
+              <span className="block font-display text-[0.9375rem] font-extrabold tracking-[-0.015em] text-brand-800 min-[360px]:text-[1.0625rem] sm:text-xl lg:text-2xl">
+                Municipality of Magallanes
               </span>
             </span>
           </NavLink>
 
-          <div className="flex items-center gap-2">
-            <SiteSearch />
+          <div className="flex items-center gap-2 lg:gap-6">
+            <div className="hidden flex-col items-end gap-2 lg:flex">
+              <PhilippineTime variant="masthead" />
+              {!SITE.official && (
+                <span className="rounded-full border border-hairline bg-surface-muted px-2.5 py-0.5 text-[0.6875rem] font-semibold text-ink-muted">
+                  Capstone project · not yet the official LGU website
+                </span>
+              )}
+            </div>
+            {/* One search for the whole site. Its button shows here on phones and tablets; on
+                desktop the top bar's Search opens the same window. */}
+            <SiteSearch triggerClassName="lg:hidden" />
             <button
               type="button"
               onClick={() => setOpen((v) => !v)}
@@ -139,85 +137,15 @@ export function Header() {
             </button>
           </div>
         </div>
-      </div>
+      </header>
 
-      {/* ---- Primary navigation: the only pinned tier ---- */}
-      <div className="sticky top-0 z-40 hidden w-full border-b border-hairline bg-white/95 shadow-subtle backdrop-blur lg:block">
-        <nav className="container-page flex items-center justify-between gap-6" aria-label="Primary">
-          <ul className="flex items-center">
-            {NAV_LINKS.map((item) => {
-              if (!item.children) {
-                return (
-                  <li key={item.label}>
-                    <NavLink to={item.to as string} end={item.to === '/'} className={({ isActive }) => topLinkClass(isActive)}>
-                      {item.label}
-                    </NavLink>
-                  </li>
-                );
-              }
-
-              const expanded = openGroup === item.label;
-              const active = isGroupActive(item, pathname);
-
-              return (
-                <li
-                  key={item.label}
-                  className="relative"
-                  ref={(el) => {
-                    groupRefs.current[item.label] = el;
-                  }}
-                >
-                  <button
-                    type="button"
-                    onClick={() => setOpenGroup(expanded ? null : item.label)}
-                    aria-expanded={expanded}
-                    aria-haspopup="true"
-                    className={topLinkClass(active || expanded)}
-                  >
-                    {item.label}
-                    <ChevronDownIcon
-                      className={`h-3.5 w-3.5 transition-transform duration-150 ease-gov ${expanded ? 'rotate-180' : ''}`}
-                      aria-hidden="true"
-                    />
-                  </button>
-
-                  {expanded && (
-                    <ul className="absolute left-0 top-full z-50 w-80 animate-scale-in overflow-hidden rounded-b-lg border border-t-0 border-hairline bg-white py-1.5 shadow-raised">
-                      {item.children.map((child) => (
-                        <li key={child.label}>
-                          <Link
-                            to={child.to}
-                            onClick={() => setOpenGroup(null)}
-                            className="group block border-l-[3px] border-transparent px-4 py-2.5 transition-colors duration-150 hover:border-brand-500 hover:bg-brand-50"
-                          >
-                            <span className="block font-display text-sm font-semibold text-brand-800">{child.label}</span>
-                            {child.description && (
-                              <span className="mt-0.5 block text-[0.8125rem] leading-snug text-ink-muted">
-                                {child.description}
-                              </span>
-                            )}
-                          </Link>
-                        </li>
-                      ))}
-                    </ul>
-                  )}
-                </li>
-              );
-            })}
-          </ul>
-
-          {/* Right corner of the navigation bar. (Magi has its own floating button on every
-              page, so the bar does not repeat it.) */}
-          <SocialLinks variant="light" className="shrink-0" />
-        </nav>
-      </div>
-
-      {/* ---- Mobile navigation ---- */}
+      {/* ---- Phone and tablet menu ---- */}
       {open && (
         <nav
           id="mobile-nav"
-          className="sticky top-[3.5rem] z-40 max-h-[calc(100vh-7rem)] overflow-y-auto border-b border-hairline bg-white shadow-card lg:hidden"
-          aria-label="Primary, mobile"
+          style={{ top: menuTop }}
+          className="fixed inset-x-0 bottom-0 z-[55] overflow-y-auto overscroll-contain border-t border-hairline bg-white lg:hidden"
+          aria-label="Main, mobile"
         >
           <ul className="container-page divide-y divide-hairline py-1">
             {NAV_LINKS.map((item) =>
@@ -256,8 +184,11 @@ export function Header() {
               )
             )}
           </ul>
+          <div className="container-page border-t border-hairline py-5">
+            <SocialLinks variant="light" />
+          </div>
         </nav>
       )}
-    </header>
+    </>
   );
 }

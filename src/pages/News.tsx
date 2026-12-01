@@ -1,6 +1,6 @@
 import React from 'react';
-import { Link } from 'react-router-dom';
-import { AlertTriangleIcon } from 'lucide-react';
+import { Link, useSearchParams } from 'react-router-dom';
+import { AlertTriangleIcon, ArchiveIcon, XIcon } from 'lucide-react';
 import { PageHeader } from '../components/ui/PageHeader';
 import { NewsCard } from '../components/news/NewsCard';
 import { Reveal } from '../components/Reveal';
@@ -15,10 +15,18 @@ const CATEGORIES = [
 
 type CategoryValue = (typeof CATEGORIES)[number]['value'];
 
+/* Months in Philippine time, so a release posted just after midnight on the 1st files under the
+ * new month. "en-CA" formats as YYYY-MM, the key used in the address (?month=2026-11). */
+const MONTH_KEY = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Manila', year: 'numeric', month: '2-digit' });
+const MONTH_LABEL = new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Manila', month: 'long', year: 'numeric' });
+const monthOf = (iso?: string | null) => (iso ? MONTH_KEY.format(new Date(iso)) : '');
+
 export function News() {
   const [news, setNews] = React.useState<NewsAnnouncement[]>([]);
   const [loading, setLoading] = React.useState(true);
   const [active, setActive] = React.useState<CategoryValue>('all');
+  const [params] = useSearchParams();
+  const month = params.get('month');
 
   React.useEffect(() => {
     let mounted = true;
@@ -33,13 +41,29 @@ export function News() {
     };
   }, []);
 
-  const items = active === 'all' ? news : news.filter((n) => n.category === active);
+  /* The monthly archive the government website template requires (GWTD v1.6: "Archives",
+   * past releases sorted by month). Choosing a month narrows the list below. */
+  const archive = React.useMemo(() => {
+    const byMonth = new Map<string, { label: string; count: number }>();
+    for (const n of news) {
+      const key = monthOf(n.created_at);
+      if (!key) continue;
+      const entry = byMonth.get(key);
+      if (entry) entry.count += 1;
+      else byMonth.set(key, { label: MONTH_LABEL.format(new Date(n.created_at as string)), count: 1 });
+    }
+    return [...byMonth.entries()].sort((a, b) => b[0].localeCompare(a[0]));
+  }, [news]);
+  const monthLabel = month ? archive.find(([k]) => k === month)?.[1].label ?? month : null;
+
+  const inMonth = month ? news.filter((n) => monthOf(n.created_at) === month) : news;
+  const items = active === 'all' ? inMonth : inMonth.filter((n) => n.category === active);
   const advisories = news.filter((n) => n.category === 'advisory').slice(0, 5);
 
   /* Counts on the filter chips tell the reader whether a tab is worth opening
      before they spend a tap on it. */
   const countFor = (value: CategoryValue) =>
-    value === 'all' ? news.length : news.filter((n) => n.category === value).length;
+    value === 'all' ? inMonth.length : inMonth.filter((n) => n.category === value).length;
 
   return (
     <>
@@ -88,6 +112,19 @@ export function News() {
               })}
             </div>
 
+            {monthLabel && (
+              <p className="mt-5 flex flex-wrap items-center gap-2 text-[0.875rem] text-ink-muted">
+                Showing releases from <strong className="font-semibold text-brand-800">{monthLabel}</strong>
+                <Link
+                  to="/news"
+                  className="inline-flex items-center gap-1 rounded-full border border-hairline bg-white px-2.5 py-1 text-[0.75rem] font-semibold text-brand-700 hover:border-brand-400"
+                >
+                  <XIcon className="h-3 w-3" aria-hidden="true" />
+                  Show all months
+                </Link>
+              </p>
+            )}
+
             {loading ? (
               <div className="mt-7 space-y-4">
                 {Array.from({ length: 3 }).map((_, i) => (
@@ -118,7 +155,8 @@ export function News() {
           </div>
 
           {/* ---- Advisory archive ---- */}
-          <aside className="lg:sticky lg:top-24 lg:self-start" aria-labelledby="advisory-archive-title">
+          <div className="space-y-6">
+          <aside aria-labelledby="advisory-archive-title">
             <div className="card overflow-hidden">
               <h2
                 id="advisory-archive-title"
@@ -157,6 +195,47 @@ export function News() {
               )}
             </div>
           </aside>
+
+          {/* ---- Archives, by month ---- */}
+          <aside id="archives" aria-labelledby="archives-title">
+            <div className="card overflow-hidden">
+              <h2
+                id="archives-title"
+                className="flex items-center gap-2 border-b border-hairline px-5 py-4 font-display text-lg font-bold text-brand-800"
+              >
+                <ArchiveIcon className="h-4 w-4 shrink-0 text-brand-600" aria-hidden="true" />
+                Archives
+              </h2>
+              {loading ? (
+                <p className="px-5 py-6 text-sm text-ink-muted">Loading…</p>
+              ) : archive.length === 0 ? (
+                <p className="px-5 py-6 text-sm text-ink-muted">No releases posted yet.</p>
+              ) : (
+                <ul className="divide-y divide-hairline">
+                  {archive.map(([key, { label, count }]) => {
+                    const current = key === month;
+                    return (
+                      <li key={key}>
+                        <Link
+                          to={`/news?month=${key}`}
+                          aria-current={current ? 'page' : undefined}
+                          className={`flex items-center justify-between gap-3 px-5 py-3 text-[0.9375rem] font-semibold transition-colors duration-150 hover:bg-brand-50 ${
+                            current ? 'bg-brand-50 text-brand-700' : 'text-brand-800'
+                          }`}
+                        >
+                          {label}
+                          <span className="rounded-full bg-surface px-2 tabular-nums text-[0.75rem] font-medium text-ink-muted">
+                            {count} {count === 1 ? 'release' : 'releases'}
+                          </span>
+                        </Link>
+                      </li>
+                    );
+                  })}
+                </ul>
+              )}
+            </div>
+          </aside>
+          </div>
         </div>
       </section>
     </>

@@ -5,9 +5,9 @@ import {
   PhoneIcon,
   MailIcon,
   ExternalLinkIcon,
-  ShieldCheckIcon,
+  ArrowUpIcon,
 } from 'lucide-react';
-import { Picture, SealImage } from '../ui/Picture';
+import { Picture, SealImage, RepublicSealImage } from '../ui/Picture';
 import { SocialLinks } from './SocialLinks';
 import { LGU_CONTACT, SITE } from '../../data/site';
 
@@ -28,19 +28,33 @@ const COLUMNS: { heading: string; links: { label: string; to: string }[] }[] = [
     heading: 'Services',
     links: [
       { label: 'Service directory', to: '/services' },
-      { label: 'Downloadable forms', to: '/forms' },
-      { label: 'Bids & awards', to: '/bids' },
+      { label: "Citizen's Charter", to: '/citizens-charter' },
+      { label: 'Downloads (forms)', to: '/forms' },
       { label: 'Report a concern', to: '/report' },
       { label: 'Office directory', to: '/offices' },
       { label: 'News & advisories', to: '/news' },
+    ],
+  },
+  /* The agency-footer items the DICT government website template requires (GWTD v1.6, 3.1.5):
+   * FAQ, a helpdesk link, the monthly archives and the site map. (Downloads is "Downloads
+   * (forms)" above; the security and intellectual property policies are listed once, with the
+   * privacy policy, under "Republic of the Philippines" below.) */
+  {
+    heading: 'Help',
+    links: [
+      { label: 'FAQ', to: '/faq' },
+      { label: 'Helpdesk', to: '/contact' },
+      { label: 'Archives', to: '/news#archives' },
+      { label: 'Site map', to: '/sitemap' },
+      { label: 'Accessibility', to: '/accessibility' },
     ],
   },
 ];
 
 /* The standard national footer of the government website template, worded as national
  * government sites word it (e.g. dbm.gov.ph): "Republic of the Philippines", "About GOVPH" and
- * "Government Links", in the template's order. It sits in its own band below the municipality's
- * footer, as on those sites. */
+ * "Government Links", in the template's order. It is the lower part of the one footer, after a
+ * rule, on the same background. */
 const ABOUT_GOVPH_LINKS = [
   { label: 'GOV.PH', href: 'https://www.gov.ph/' },
   { label: 'Open Data Portal', href: 'https://data.gov.ph/' },
@@ -80,11 +94,12 @@ function ExternalLink({ label, href, className = '' }: { label: string; href: st
   );
 }
 
-/* Transparency and FOI now have their own column above, so the strip keeps the rest. */
-const LEGAL_LINKS = [
+/* The user policies the template's standard footer displays (GWTD v1.6, 3.5): data privacy,
+ * security and intellectual property rights. */
+const POLICY_LINKS = [
   { label: 'Privacy Policy', to: '/privacy' },
-  { label: 'Accessibility', to: '/accessibility' },
-  { label: 'Contact', to: '/contact' },
+  { label: 'Security Policy', to: '/security-policy' },
+  { label: 'Intellectual Property', to: '/intellectual-property' },
 ];
 
 /* "Transparency & accountability": the pages the Full Disclosure Policy and the FOI program
@@ -93,7 +108,6 @@ const ACCOUNTABILITY_LINKS = [
   { label: 'Transparency Seal', to: '/transparency' },
   { label: 'Freedom of Information', to: '/foi' },
   { label: 'Bids & awards', to: '/bids' },
-  { label: 'Privacy Policy', to: '/privacy' },
 ];
 
 /** The email, allowed to wrap after "@" rather than in the middle of a word. */
@@ -114,7 +128,7 @@ const link = 'text-[0.9375rem] text-ink-light transition-colors duration-150 hov
 
 export function Footer() {
   return (
-    <footer className="relative mt-auto overflow-hidden border-t border-hairline bg-surface-muted text-ink-muted">
+    <footer id="footer" className="relative mt-auto overflow-hidden border-t border-hairline bg-surface-muted text-ink-muted">
       {/* The Municipal Hall itself, faded into the right side of the footer. */}
       <Picture
         name="municipal-hall-1"
@@ -124,7 +138,7 @@ export function Footer() {
         imgClassName="h-full w-full object-cover opacity-[0.16] [mask-image:linear-gradient(to_left,black_35%,transparent)]"
       />
 
-      <div className="container-page relative grid grid-cols-2 gap-x-6 gap-y-10 pb-14 pt-12 md:grid-cols-3 lg:grid-cols-[1.45fr_1fr_1fr_1.35fr]">
+      <div className="container-page relative grid grid-cols-2 gap-x-6 gap-y-10 pb-14 pt-12 md:grid-cols-3 lg:grid-cols-[1.35fr_1fr_1fr_1fr_1.25fr]">
         {/* ---- Identity & contact ---- (full width until the columns fit beside it) */}
         <div className="col-span-2 md:col-span-3 lg:col-span-1">
           <div className="flex items-center gap-4">
@@ -163,15 +177,8 @@ export function Footer() {
             </p>
           </address>
 
-          <div className="mt-6 flex flex-wrap items-center gap-3">
+          <div className="mt-6">
             <SocialLinks variant="footer" />
-            <Link
-              to="/transparency"
-              className="inline-flex items-center gap-2 rounded-full border border-accent-200 bg-white px-3.5 py-2 shadow-subtle transition-colors duration-150 hover:border-accent-400 hover:bg-accent-50"
-            >
-              <ShieldCheckIcon className="h-5 w-5 shrink-0 text-accent-600" aria-hidden="true" />
-              <span className="text-[0.8125rem] font-semibold text-accent-800">Transparency Seal</span>
-            </Link>
           </div>
         </div>
 
@@ -192,7 +199,7 @@ export function Footer() {
         ))}
 
         {/* ---- Transparency & accountability, and the national agencies residents use ---- */}
-        <nav aria-label="Transparency and accountability" className="col-span-2 md:col-span-1">
+        <nav aria-label="Transparency and accountability" className="col-span-2 md:col-span-3 lg:col-span-1">
           <h2 className={heading}>Transparency &amp; accountability</h2>
           <ul className="mt-4 space-y-2.5">
             {ACCOUNTABILITY_LINKS.map((item) => (
@@ -222,14 +229,28 @@ export function Footer() {
         </nav>
       </div>
 
-      {/* ---- Standard national footer (government website template) ---- */}
-      <div className="relative border-t border-hairline bg-white/75">
-        <div className="container-page grid gap-x-10 gap-y-8 py-10 md:grid-cols-[1fr_1.2fr_1.3fr]">
-          <div>
-            <h2 className={heading}>Republic of the Philippines</h2>
-            <p className="mt-3 text-[0.875rem] leading-relaxed text-ink-light">
-              All content is in the public domain unless otherwise stated.
-            </p>
+      {/* ---- Standard national footer (government website template) ----
+          Same background as the part above, separated only by a rule, so it reads as the lower
+          half of one footer rather than a second footer. */}
+      <div className="container-page relative">
+        <div className="grid gap-x-10 gap-y-8 border-t border-hairline py-10 md:grid-cols-[1.4fr_1.1fr_1.2fr]">
+          <div className="flex gap-4">
+            <RepublicSealImage className="h-20 w-20 shrink-0 object-contain" />
+            <div>
+              <h2 className={heading}>Republic of the Philippines</h2>
+              <p className="mt-3 text-[0.875rem] leading-relaxed text-ink-light">
+                All content is in the public domain unless otherwise stated.
+              </p>
+              <ul className="mt-3 space-y-1.5">
+                {POLICY_LINKS.map((item) => (
+                  <li key={item.label}>
+                    <Link to={item.to} className={`${link} text-[0.875rem] hover:underline hover:underline-offset-4`}>
+                      {item.label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
           </div>
           <div>
             <h2 className={heading}>About GOVPH</h2>
@@ -260,21 +281,21 @@ export function Footer() {
       {/* ---- Legal strip ----
           Bottom padding clears the floating chat launcher, which otherwise sits
           on top of the last row of links once the page is scrolled to the end. */}
-      <div className="relative border-t border-hairline bg-white/60">
-        <div className="container-page flex flex-col gap-3 pb-24 pt-4 text-[0.75rem] sm:flex-row sm:items-center sm:justify-between">
+      <div className="container-page relative">
+        {/* Everything on the left: the lower-right corner belongs to the Magi chat button and its greeting. */}
+        <div className="flex flex-col gap-3 border-t border-hairline pb-24 pt-4 text-[0.75rem] sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-8">
           <p>
             {SITE.official
               ? `© ${new Date().getFullYear()} Local Government Unit of Magallanes, Agusan del Norte`
               : 'A capstone project — not yet the official website of the Local Government Unit of Magallanes.'}
           </p>
           <ul className="flex flex-wrap items-center gap-x-5 gap-y-2">
-            {LEGAL_LINKS.map((item) => (
-              <li key={item.label}>
-                <Link to={item.to} className="transition-colors duration-150 hover:text-brand-700 hover:underline hover:underline-offset-4">
-                  {item.label}
-                </Link>
-              </li>
-            ))}
+            <li>
+              <a href="#top" className="inline-flex items-center gap-1.5 font-semibold transition-colors duration-150 hover:text-brand-700 hover:underline hover:underline-offset-4">
+                <ArrowUpIcon className="h-3.5 w-3.5" aria-hidden="true" />
+                Back to top
+              </a>
+            </li>
             <li>
               <Link to="/admin" className="text-[0.6875rem] text-ink-muted transition-colors duration-150 hover:text-brand-700">
                 Admin Portal

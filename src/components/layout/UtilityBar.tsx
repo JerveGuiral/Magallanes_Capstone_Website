@@ -1,36 +1,24 @@
 import React from 'react';
-import { Link } from 'react-router-dom';
-import { MinusIcon, PlusIcon, ClockIcon } from 'lucide-react';
-import { SocialLinks } from './SocialLinks';
-import { SITE } from '../../data/site';
-
-const PST_DATE = new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Manila', weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
-const PST_TIME = new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Manila', hour: 'numeric', minute: '2-digit' });
+import { Link, NavLink, useLocation } from 'react-router-dom';
+import { MinusIcon, PlusIcon, SearchIcon, AccessibilityIcon, ChevronDownIcon, CheckIcon } from 'lucide-react';
+import { NAV_LINKS, SITE, type NavItem } from '../../data/site';
+import { PhilippineTime } from './PhilippineTime';
+import { openSiteSearch, readHighContrast, applyHighContrast } from '../../lib/a11y';
 
 /**
- * Philippine Standard Time, as government websites show it (DICT's government website
- * template). The date is dropped on small screens; the time always shows.
+ * The top bar of the DICT government website template (GWTD v1.6, section 3.1.5), and the site's
+ * one navigation menu. As in the template, it is a dark (#222222) band with the GOVPH mark linking
+ * to the national portal, followed by the site's menu (which carries the template's fixed items:
+ * Home, Citizen's Charter, Transparency, Services, Contact Us), Search, and an accessibility menu.
+ *
+ * Dark grey is the template's own colour for this band and the one exception to the site's
+ * light seal palette; everything below the bar keeps it.
+ *
+ * Desktop (1024px and up): the full menu, and the bar stays pinned to the top while scrolling.
+ * Smaller screens: the menu moves to the button in the masthead (which is what stays pinned
+ * there), and the bar shows GOVPH, Philippine Standard Time and the accessibility menu.
+ * Until the LGU adopts the site (VITE_OFFICIAL_SITE), it also says this is a capstone project.
  */
-function PhilippineTime() {
-  const [now, setNow] = React.useState(() => new Date());
-  React.useEffect(() => {
-    const timer = window.setInterval(() => setNow(new Date()), 30_000);
-    return () => window.clearInterval(timer);
-  }, []);
-  return (
-    <time dateTime={now.toISOString()} className="flex shrink-0 items-center gap-1.5">
-      <ClockIcon className="h-3.5 w-3.5 shrink-0 text-accent-600" aria-hidden="true" />
-      <span className="whitespace-nowrap">
-        <span className="font-semibold">
-          <span className="hidden sm:inline">Philippine Standard Time:</span>
-          <span className="sm:hidden" aria-hidden="true">PST</span>
-        </span>{' '}
-        <span className="hidden md:inline">{PST_DATE.format(now)}, </span>
-        {PST_TIME.format(now)}
-      </span>
-    </time>
-  );
-}
 
 const MIN_SCALE = 0.9;
 const MAX_SCALE = 1.3;
@@ -49,15 +37,90 @@ function applyScale(scale: number) {
   }
 }
 
-/**
- * Government utility strip: Philippine Standard Time on the left, accessibility and channels
- * on the right. Until the LGU adopts the site (VITE_OFFICIAL_SITE), it also says plainly that
- * this is a capstone project, so nobody mistakes it for the official website.
- */
-export function UtilityBar() {
-  const [scale, setScale] = React.useState(1);
-
+/** Closes a popup on a click outside it or on Escape. */
+function useDismiss(open: boolean, ref: React.RefObject<HTMLElement>, close: () => void) {
   React.useEffect(() => {
+    if (!open) return;
+    const onPointerDown = (e: MouseEvent) => {
+      if (ref.current && !ref.current.contains(e.target as Node)) close();
+    };
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') close();
+    };
+    document.addEventListener('mousedown', onPointerDown);
+    document.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', onPointerDown);
+      document.removeEventListener('keydown', onKeyDown);
+    };
+  }, [open, ref, close]);
+}
+
+const barItem =
+  'relative flex h-12 items-center gap-1 whitespace-nowrap px-2 text-[0.8125rem] font-semibold text-white/85 transition-colors duration-150 hover:bg-white/10 hover:text-white xl:px-3 xl:text-[0.875rem]';
+const activeMark = 'text-white after:absolute after:inset-x-2 after:bottom-0 after:h-[3px] after:bg-brand-400 xl:after:inset-x-3';
+
+/** A menu item with a dropdown (Government). */
+function NavGroup({ item }: { item: NavItem }) {
+  const [open, setOpen] = React.useState(false);
+  const ref = React.useRef<HTMLLIElement>(null);
+  const { pathname } = useLocation();
+  const close = React.useCallback(() => setOpen(false), []);
+  useDismiss(open, ref, close);
+  React.useEffect(() => setOpen(false), [pathname]);
+
+  const active = Boolean(item.children?.some((c) => pathname === c.to));
+  const menuId = `nav-group-${item.label.toLowerCase().replace(/\W+/g, '-')}`;
+
+  return (
+    <li ref={ref} className="relative">
+      <button
+        type="button"
+        onClick={() => setOpen((v) => !v)}
+        aria-expanded={open}
+        aria-controls={menuId}
+        className={`${barItem} ${active || open ? activeMark : ''}`}
+      >
+        {item.label}
+        <ChevronDownIcon className={`h-3.5 w-3.5 transition-transform duration-150 ${open ? 'rotate-180' : ''}`} aria-hidden="true" />
+      </button>
+      {open && (
+        <ul
+          id={menuId}
+          className="absolute left-0 top-full z-[55] w-80 animate-scale-in overflow-hidden rounded-b-lg border border-t-0 border-hairline bg-white py-1.5 shadow-raised"
+        >
+          {item.children?.map((child) => (
+            <li key={child.to}>
+              <Link
+                to={child.to}
+                onClick={close}
+                className="group block border-l-[3px] border-transparent px-4 py-2.5 transition-colors duration-150 hover:border-brand-500 hover:bg-brand-50"
+              >
+                <span className="block font-display text-sm font-semibold text-brand-800">{child.label}</span>
+                {child.description && <span className="mt-0.5 block text-[0.8125rem] leading-snug text-ink-muted">{child.description}</span>}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      )}
+    </li>
+  );
+}
+
+/** The template's accessibility menu: text size, high contrast, the two skip links, the statement. */
+function AccessibilityMenu() {
+  const [open, setOpen] = React.useState(false);
+  const [contrast, setContrast] = React.useState(false);
+  const [scale, setScale] = React.useState(1);
+  const ref = React.useRef<HTMLDivElement>(null);
+  const close = React.useCallback(() => setOpen(false), []);
+  useDismiss(open, ref, close);
+
+  /* Settings saved on this device apply on every page load, whether or not the menu is opened. */
+  React.useEffect(() => {
+    const savedContrast = readHighContrast();
+    setContrast(savedContrast);
+    if (savedContrast) applyHighContrast(true);
     try {
       const saved = Number(localStorage.getItem(STORAGE_KEY));
       if (saved && saved >= MIN_SCALE && saved <= MAX_SCALE) {
@@ -69,77 +132,132 @@ export function UtilityBar() {
     }
   }, []);
 
+  const toggleContrast = () => {
+    const next = !contrast;
+    setContrast(next);
+    applyHighContrast(next);
+  };
+
   const adjust = (delta: number) => {
     const next = Math.round(Math.min(MAX_SCALE, Math.max(MIN_SCALE, scale + delta)) * 100) / 100;
     setScale(next);
     applyScale(next);
   };
 
+  const item =
+    'flex w-full items-center justify-between gap-3 px-4 py-2.5 text-left text-[0.875rem] font-medium text-ink transition-colors duration-150 hover:bg-brand-50 hover:text-brand-800';
   const stepBtn =
-    'grid h-6 w-6 place-items-center rounded text-brand-700 transition-colors duration-150 hover:bg-brand-100 hover:text-brand-900 disabled:opacity-30 disabled:hover:bg-transparent';
+    'grid h-8 w-8 place-items-center rounded-md border border-hairline text-brand-800 transition-colors duration-150 hover:border-brand-400 hover:bg-brand-50 disabled:opacity-35 disabled:hover:bg-transparent';
 
   return (
-    <div className="w-full border-b border-hairline bg-surface-muted text-brand-800">
-      <div className="container-page flex items-center justify-between gap-4 py-2">
-        <div className="flex min-w-0 items-center gap-3 text-[0.6875rem] leading-tight tracking-[0.02em]">
+    <div ref={ref} className="relative">
+      <button
+        type="button"
+        onClick={() => setOpen((v) => !v)}
+        aria-expanded={open}
+        aria-controls="a11y-menu"
+        className="flex h-12 items-center gap-1.5 px-2.5 text-[0.8125rem] font-semibold text-white/85 transition-colors duration-150 hover:bg-white/10 hover:text-white"
+      >
+        <AccessibilityIcon className="h-4 w-4 shrink-0" aria-hidden="true" />
+        {/* Spelled out where the bar has room; an icon only beside the full desktop menu at 1024px. */}
+        <span className="sr-only sm:not-sr-only lg:sr-only xl:not-sr-only">Accessibility</span>
+        <ChevronDownIcon className={`h-3.5 w-3.5 transition-transform duration-150 ${open ? 'rotate-180' : ''}`} aria-hidden="true" />
+      </button>
+
+      {open && (
+        <div
+          id="a11y-menu"
+          className="absolute right-0 top-full z-[55] w-72 animate-scale-in overflow-hidden rounded-b-lg border border-t-0 border-hairline bg-white py-1.5 shadow-raised"
+        >
+          <div className="flex items-center justify-between gap-3 px-4 py-2.5" role="group" aria-label="Text size">
+            <span className="text-[0.875rem] font-medium text-ink">Text size</span>
+            <span className="flex items-center gap-2">
+              <button type="button" onClick={() => adjust(-STEP)} disabled={scale <= MIN_SCALE} className={stepBtn} aria-label="Smaller text">
+                <MinusIcon className="h-3.5 w-3.5" aria-hidden="true" />
+              </button>
+              <span className="w-11 text-center text-[0.8125rem] font-semibold tabular-nums text-ink-muted" aria-live="polite">
+                {Math.round(scale * 100)}%
+              </span>
+              <button type="button" onClick={() => adjust(STEP)} disabled={scale >= MAX_SCALE} className={stepBtn} aria-label="Larger text">
+                <PlusIcon className="h-3.5 w-3.5" aria-hidden="true" />
+              </button>
+            </span>
+          </div>
+          <button type="button" onClick={toggleContrast} aria-pressed={contrast} className={item}>
+            High contrast
+            <span
+              className={`grid h-5 w-5 place-items-center rounded border ${contrast ? 'border-brand-600 bg-brand-600 text-white' : 'border-hairline bg-white'}`}
+              aria-hidden="true"
+            >
+              {contrast && <CheckIcon className="h-3.5 w-3.5" />}
+            </span>
+          </button>
+          <a href="#main" onClick={close} className={item}>
+            Skip to main content
+          </a>
+          <a href="#footer" onClick={close} className={item}>
+            Skip to footer
+          </a>
+          <Link to="/accessibility" onClick={close} className={`${item} border-t border-hairline`}>
+            Accessibility statement
+          </Link>
+        </div>
+      )}
+    </div>
+  );
+}
+
+export function UtilityBar() {
+  return (
+    <div className="gov-topbar relative z-50 w-full bg-[#222222] text-white lg:sticky lg:top-0">
+      <div className="container-page flex h-12 items-center justify-between gap-2">
+        <nav aria-label="Main" className="flex min-w-0 items-center">
           {/* The GOVPH mark that opens every site built on the national government website
               template: it links back to the government's main portal. */}
           <a
             href="https://www.gov.ph/"
             target="_blank"
             rel="noopener noreferrer"
-            className="shrink-0 rounded font-sans text-[0.75rem] font-extrabold tracking-[0.06em] text-brand-800 transition-colors duration-150 hover:text-brand-600"
+            className="flex h-12 shrink-0 items-center pr-3 font-sans text-[0.875rem] font-extrabold tracking-[0.06em] text-white transition-colors duration-150 hover:text-brand-200 xl:pr-4"
           >
             GOVPH
             <span className="sr-only"> — the official portal of the Philippine government (opens in a new tab)</span>
           </a>
-          <span className="hidden h-4 w-px shrink-0 bg-brand-200 sm:block" aria-hidden="true" />
-          <PhilippineTime />
-          {/* Under 400px the strip cannot hold GOVPH, the time, this notice and the text-size
-              buttons; the notice stays in the footer there. */}
+
+          <ul className="hidden items-center lg:flex">
+            {NAV_LINKS.map((item) =>
+              item.children ? (
+                <NavGroup key={item.label} item={item} />
+              ) : (
+                <li key={item.label}>
+                  <NavLink
+                    to={item.to as string}
+                    end={item.to === '/'}
+                    className={({ isActive }) => `${barItem} ${isActive ? activeMark : ''}`}
+                  >
+                    {item.label}
+                  </NavLink>
+                </li>
+              )
+            )}
+          </ul>
+
+          <span className="text-[0.75rem] text-white/85 lg:hidden">
+            <PhilippineTime variant="bar" />
+          </span>
+        </nav>
+
+        <div className="flex shrink-0 items-center">
           {!SITE.official && (
-            <span className="hidden shrink-0 rounded-full border border-brand-200 bg-white px-2 py-0.5 font-semibold text-brand-700 min-[400px]:inline">
-              Capstone project<span className="hidden lg:inline"> · not yet the official LGU website</span>
+            <span className="mr-2 hidden shrink-0 whitespace-nowrap rounded-full border border-white/25 px-2.5 py-0.5 text-[0.6875rem] font-semibold text-white/85 sm:inline lg:hidden">
+              Capstone project
             </span>
           )}
-        </div>
-
-        <div className="flex shrink-0 items-center gap-4">
-          <Link
-            to="/accessibility"
-            className="hidden text-[0.6875rem] font-semibold text-brand-700 transition-colors duration-150 hover:text-brand-900 hover:underline hover:underline-offset-4 md:inline"
-          >
-            Accessibility
-          </Link>
-          <div className="flex items-center gap-1" role="group" aria-label="Adjust text size">
-            <button
-              type="button"
-              onClick={() => adjust(-STEP)}
-              disabled={scale <= MIN_SCALE}
-              className={stepBtn}
-              aria-label="Decrease text size"
-            >
-              <MinusIcon className="h-3 w-3" aria-hidden="true" />
-            </button>
-            <span className="select-none px-0.5 font-sans text-[0.625rem] font-bold uppercase tracking-[0.1em]" aria-hidden="true">
-              A
-            </span>
-            <button
-              type="button"
-              onClick={() => adjust(STEP)}
-              disabled={scale >= MAX_SCALE}
-              className={stepBtn}
-              aria-label="Increase text size"
-            >
-              <PlusIcon className="h-3 w-3" aria-hidden="true" />
-            </button>
-          </div>
-
-          {/* The navigation bar carries these from lg up; below that there is no
-              nav bar, so the strip keeps them reachable — except on the narrowest phones,
-              where the time and the capstone notice need the room (the footer has them). */}
-          <span className="hidden h-4 w-px bg-brand-200 sm:block lg:hidden" aria-hidden="true" />
-          <SocialLinks variant="light" className="hidden sm:flex lg:hidden" />
+          <button type="button" onClick={openSiteSearch} className={`${barItem} hidden lg:flex`}>
+            <SearchIcon className="h-4 w-4" aria-hidden="true" />
+            <span className="sr-only xl:not-sr-only">Search</span>
+          </button>
+          <AccessibilityMenu />
         </div>
       </div>
     </div>

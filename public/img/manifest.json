@@ -19,9 +19,17 @@
     "width": 1264,
     "height": 848
   },
+  "republic-seal": {
+    "width": 256,
+    "height": 256
+  },
   "seal": {
     "width": 256,
     "height": 256
+  },
+  "transparency-seal": {
+    "width": 500,
+    "height": 500
   },
   "bay-walk-1": {
     "width": 1600,

@@ -3,9 +3,12 @@ import { Link } from 'react-router-dom';
 import { PageHeader } from '../components/ui/PageHeader';
 import { SectionHeading } from '../components/ui/SectionHeading';
 import { LGU_CONTACT } from '../data/site';
+import { ACCESS_KEYS } from '../lib/a11y';
 
 /*
- * Accessibility statement. Government websites, LGUs included, are covered by the Philippine
+ * Accessibility statement, which is also the access instruction page the DICT government website
+ * template asks for (GWTD v1.6, checkpoint MS 1-1: the accessibility features, how to use them, and
+ * an email to report problems). Government websites, LGUs included, are covered by the Philippine
  * Web Accessibility Policy, which adopts the W3C Web Content Accessibility Guidelines (WCAG) 2.0
  * (ISO/IEC 40500:2012) as the national standard. Every feature listed here exists on the site;
  * the known gaps are listed too, so nobody is promised what the site does not do.
@@ -17,7 +20,19 @@ const FEATURES: { title: string; body: string }[] = [
   },
   {
     title: 'Larger or smaller text',
-    body: 'Use the A− and A+ buttons in the strip at the very top of every page. The size you choose is remembered on your device. Your browser zoom (Ctrl and +) also works, up to 200%, without the page breaking.',
+    body: 'Open Accessibility in the dark bar at the very top of every page and use the − and + buttons beside Text size. The size you choose is remembered on your device. Your browser zoom (Ctrl and +) also works, up to 200%, without the page breaking.',
+  },
+  {
+    title: 'High contrast',
+    body: 'Open Accessibility in the dark bar at the top of every page and choose High contrast: the site switches to white text on black, with links in yellow. Choose it again to switch back. Your choice is remembered on your device.',
+  },
+  {
+    title: 'Access keys',
+    body: 'Shortcut keys open the most-used pages from anywhere on the site. They are listed below.',
+  },
+  {
+    title: 'Site map and search',
+    body: 'The site map lists every page, and the search (Search in the top bar, the magnifying glass on phones, or Ctrl+K) finds pages, services, officials, offices and news. Both are linked on every page.',
   },
   {
     title: 'Keyboard use',
@@ -84,6 +99,40 @@ export function Accessibility() {
               ))}
             </div>
 
+            <h2 id="access-keys" className="mt-12 font-display text-xl font-bold text-brand-800">
+              Access keys
+            </h2>
+            <p className="mt-3 text-[0.9375rem] leading-relaxed text-ink">
+              Hold the keys for your browser and press the access key: <strong>Alt</strong> in Chrome and Edge on
+              Windows; <strong>Alt+Shift</strong> in Firefox; <strong>Control+Option</strong> on a Mac. The keys are the
+              ones used across government websites built on the DICT government website template.
+            </p>
+            <table className="mt-5 w-full max-w-md border-collapse text-left text-[0.9375rem]">
+              <caption className="sr-only">Access keys and the page each one opens</caption>
+              <thead>
+                <tr className="border-b border-hairline">
+                  <th scope="col" className="py-2 pr-4 font-sans text-[0.75rem] font-bold uppercase tracking-[0.06em] text-ink-muted">
+                    Key
+                  </th>
+                  <th scope="col" className="py-2 font-sans text-[0.75rem] font-bold uppercase tracking-[0.06em] text-ink-muted">
+                    Opens
+                  </th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-hairline">
+                {ACCESS_KEYS.map((k) => (
+                  <tr key={k.key}>
+                    <td className="py-2 pr-4">
+                      <kbd className="rounded border border-hairline bg-surface px-2 py-0.5 font-mono text-[0.8125rem] font-semibold text-brand-800">
+                        {k.key}
+                      </kbd>
+                    </td>
+                    <td className="py-2 text-ink">{k.label}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+
             <h2 className="mt-12 font-display text-xl font-bold text-brand-800">What is not yet accessible</h2>
             <ul className="mt-4 list-disc space-y-2.5 pl-5 text-[0.9375rem] leading-relaxed text-ink">
               {KNOWN_GAPS.map((g) => (
@@ -94,7 +143,7 @@ export function Accessibility() {
 
           <aside className="card p-6 lg:sticky lg:top-24 lg:self-start" aria-labelledby="a11y-help-title">
             <h2 id="a11y-help-title" className="font-display text-lg font-bold text-brand-800">
-              Having trouble using the site?
+              Report an accessibility problem
             </h2>
             <span className="mt-3 block h-[3px] w-12 rounded-full bg-brand-400" aria-hidden="true" />
             <p className="mt-5 text-[0.9375rem] leading-relaxed text-ink">

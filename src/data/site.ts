@@ -50,24 +50,33 @@ export type NavItem = {
   children?: NavLinkItem[];
 };
 
+/**
+ * The site's one navigation menu, in the dark GOVPH top bar (desktop) and the menu button (phones).
+ * The DICT government website template requires Home, the Citizen's Charter, Transparency, Products
+ * and Services (for a municipality, its Services) and Contact Us in the top bar (GWTD v1.6, 3.1.5),
+ * so those are top-level items; the rest of the government pages share one dropdown.
+ */
 export const NAV_LINKS: NavItem[] = [
-{ label: 'Home', to: '/' },
-{ label: 'About', to: '/about' },
-{
-  label: 'Government',
-  children: [
-  { label: 'Services', to: '/services', description: 'Frontline transactions and requirements' },
-  { label: 'Downloadable Forms', to: '/forms', description: 'Application forms to print and fill in' },
-  { label: 'Transparency', to: '/transparency', description: 'Full disclosure reports and FOI' },
-  { label: 'Bids & Awards', to: '/bids', description: 'Invitations to bid and notices of award' },
-  { label: 'Municipal Officials', to: '/officials', description: 'Elected and appointed officials' },
-  { label: 'Municipal Offices', to: '/offices', description: 'Office directory and department heads' },
-  { label: 'Barangays', to: '/barangays', description: 'The 8 barangays of Magallanes' }]
-
-},
-{ label: 'Tourism', to: '/tourism' },
-{ label: 'News', to: '/news' },
-{ label: 'Contact', to: '/contact' }];
+  { label: 'Home', to: '/' },
+  { label: 'About', to: '/about' },
+  { label: "Citizen's Charter", to: '/citizens-charter' },
+  { label: 'Services', to: '/services' },
+  { label: 'Transparency', to: '/transparency' },
+  {
+    label: 'Government',
+    children: [
+      { label: 'Municipal Officials', to: '/officials', description: 'Elected and appointed officials' },
+      { label: 'Municipal Offices', to: '/offices', description: 'Office directory and department heads' },
+      { label: 'Barangays', to: '/barangays', description: 'The 8 barangays of Magallanes' },
+      { label: 'Downloadable Forms', to: '/forms', description: 'Application forms to print and fill in' },
+      { label: 'Bids & Awards', to: '/bids', description: 'Invitations to bid and notices of award' },
+      { label: 'Freedom of Information', to: '/foi', description: 'How to request a public record' },
+    ],
+  },
+  { label: 'Tourism', to: '/tourism' },
+  { label: 'News', to: '/news' },
+  { label: 'Contact Us', to: '/contact' },
+];
 /**
  * Official social accounts of the LGU.
  *

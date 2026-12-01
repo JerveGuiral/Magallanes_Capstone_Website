@@ -1,4 +1,5 @@
 import React from 'react';
+import { createPortal } from 'react-dom';
 import { useNavigate } from 'react-router-dom';
 import {
   SearchIcon,
@@ -16,6 +17,7 @@ import {
   Loader2Icon,
 } from 'lucide-react';
 import { adminService } from '../../services/adminService';
+import { OPEN_SEARCH_EVENT } from '../../lib/a11y';
 
 /**
  * Site-wide search.
@@ -74,6 +76,11 @@ const STATIC_PAGES: { title: string; detail: string; to: string }[] = [
   { title: 'Bids and awards', detail: 'Invitations to bid, bid results and notices of award', to: '/bids' },
   { title: 'Office directory', detail: 'Every municipal office and who heads it', to: '/offices' },
   { title: 'Downloadable forms', detail: 'Application forms to download, print and fill in', to: '/forms' },
+  { title: "Citizen's Charter", detail: 'Frontline services with their requirements, fees, processing time and office (RA 11032)', to: '/citizens-charter' },
+  { title: 'Frequently asked questions', detail: 'Office hours, permits, forms, emergencies, records and Magi', to: '/faq' },
+  { title: 'Site map', detail: 'Every page of this website in one list', to: '/sitemap' },
+  { title: 'Security Policy', detail: 'How this website and the information you send are protected', to: '/security-policy' },
+  { title: 'Intellectual Property Policy', detail: 'Copyright, reuse of content and photo credits', to: '/intellectual-property' },
 ];
 
 function norm(s: unknown): string {
@@ -121,7 +128,13 @@ function buildHit(group: Group, id: string, title: string, detail: string, to: s
   return { id: `${group}:${id}`, group, title, detail, to, external, key: norm(title), tail: norm(detail) };
 }
 
-export function SiteSearch() {
+/**
+ * The site search: a trigger button plus the search window. Mounted once (in the masthead), so
+ * there is one window and one Ctrl+K listener; the top bar's Search button and access key "s" open
+ * it through OPEN_SEARCH_EVENT. `triggerClassName` lets the masthead hide its own button where the
+ * top bar already shows Search (desktop) — the window itself still opens from anywhere.
+ */
+export function SiteSearch({ triggerClassName = '' }: { triggerClassName?: string }) {
   const [open, setOpen] = React.useState(false);
   const [query, setQuery] = React.useState('');
   const [index, setIndex] = React.useState<Hit[] | null>(null);
@@ -131,7 +144,15 @@ export function SiteSearch() {
   const inputRef = React.useRef<HTMLInputElement>(null);
   const listRef = React.useRef<HTMLDivElement>(null);
   const triggerRef = React.useRef<HTMLButtonElement>(null);
+  const returnFocus = React.useRef<HTMLElement | null>(null);
   const navigate = useNavigate();
+
+  /* ---- Opened from elsewhere: the top bar's Search link and access key "s" ---- */
+  React.useEffect(() => {
+    const onOpen = () => setOpen(true);
+    window.addEventListener(OPEN_SEARCH_EVENT, onOpen);
+    return () => window.removeEventListener(OPEN_SEARCH_EVENT, onOpen);
+  }, []);
 
   /* ---- Global shortcut: Ctrl/Cmd+K, and "/" when not already typing ---- */
   React.useEffect(() => {
@@ -217,10 +238,19 @@ export function SiteSearch() {
   React.useEffect(() => {
     if (open) {
       wasOpen.current = true;
+      /* Whatever opened the search gets focus back when it closes: the masthead button, the top
+       * bar's Search button, or the page an access key was pressed on. */
+      returnFocus.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
       const t = window.setTimeout(() => inputRef.current?.focus(), 20);
       const prevOverflow = document.body.style.overflow;
       document.body.style.overflow = 'hidden';
+      /* Escape closes from wherever focus is, not only from the input. */
+      const onEscape = (e: KeyboardEvent) => {
+        if (e.key === 'Escape') setOpen(false);
+      };
+      document.addEventListener('keydown', onEscape);
       return () => {
+        document.removeEventListener('keydown', onEscape);
         window.clearTimeout(t);
         document.body.style.overflow = prevOverflow;
       };
@@ -229,7 +259,10 @@ export function SiteSearch() {
     setCursor(0);
     if (wasOpen.current) {
       wasOpen.current = false;
-      triggerRef.current?.focus();
+      const back = returnFocus.current;
+      returnFocus.current = null;
+      if (back && back !== document.body && back.isConnected && back.offsetParent !== null) back.focus();
+      else if (triggerRef.current?.offsetParent) triggerRef.current.focus();
     }
   }, [open]);
 
@@ -305,17 +338,16 @@ export function SiteSearch() {
         ref={triggerRef}
         type="button"
         onClick={() => setOpen(true)}
-        className="group inline-flex items-center gap-2 rounded-md border border-hairline bg-white py-2 pl-3 pr-2 text-sm text-ink-muted shadow-subtle transition-colors duration-150 hover:border-brand-400 hover:text-brand-600 lg:w-60"
+        className={`group inline-flex items-center gap-2 rounded-md border border-hairline bg-white py-2 pl-3 pr-2 text-sm text-ink-muted shadow-subtle transition-colors duration-150 hover:border-brand-400 hover:text-brand-600 ${triggerClassName}`}
         aria-label="Search this website"
       >
         <SearchIcon className="h-4 w-4 shrink-0" aria-hidden="true" />
-        <span className="hidden flex-1 text-left lg:block">Search…</span>
-        <kbd className="ml-auto hidden shrink-0 rounded border border-hairline bg-surface px-1.5 py-0.5 font-mono text-[10px] font-medium text-ink-subtle lg:block">
-          Ctrl K
-        </kbd>
       </button>
 
-      {open && (
+      {/* Rendered into <body>: the phone masthead it lives in is blurred (backdrop-filter), which
+          makes it the frame for "fixed" children, so the backdrop covered only the masthead. */}
+      {open &&
+        createPortal(
         <div className="fixed inset-0 z-[60] flex items-start justify-center px-4 pt-[10vh] sm:pt-[14vh]">
           <div
             className="absolute inset-0 animate-fade-in bg-brand-950/40 backdrop-blur-[2px]"
@@ -368,7 +400,12 @@ export function SiteSearch() {
                       <li key={s}>
                         <button
                           type="button"
-                          onClick={() => setQuery(s)}
+                          onClick={() => {
+                            /* The chips disappear once there is a query, so focus goes back to the
+                             * input instead of being dropped on the page. */
+                            setQuery(s);
+                            inputRef.current?.focus();
+                          }}
                           className="rounded-full border border-hairline bg-surface px-3 py-1.5 text-xs font-medium text-ink-muted transition-colors duration-150 hover:border-brand-400 hover:text-brand-600"
                         >
                           {s}
@@ -466,8 +503,9 @@ export function SiteSearch() {
               )}
             </div>
           </div>
-        </div>
-      )}
+        </div>,
+          document.body
+        )}
     </>
   );
 }

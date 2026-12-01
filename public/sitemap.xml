@@ -16,4 +16,9 @@
   <url><loc>https://www.magallanes-adn.gov.ph/foi</loc><priority>0.5</priority></url>
   <url><loc>https://www.magallanes-adn.gov.ph/privacy</loc><priority>0.5</priority></url>
   <url><loc>https://www.magallanes-adn.gov.ph/accessibility</loc><priority>0.4</priority></url>
+  <url><loc>https://www.magallanes-adn.gov.ph/citizens-charter</loc><priority>0.8</priority></url>
+  <url><loc>https://www.magallanes-adn.gov.ph/faq</loc><priority>0.6</priority></url>
+  <url><loc>https://www.magallanes-adn.gov.ph/sitemap</loc><priority>0.3</priority></url>
+  <url><loc>https://www.magallanes-adn.gov.ph/security-policy</loc><priority>0.3</priority></url>
+  <url><loc>https://www.magallanes-adn.gov.ph/intellectual-property</loc><priority>0.3</priority></url>
 </urlset>

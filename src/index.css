@@ -82,6 +82,9 @@
 html {
   font-size: calc(100% * var(--base-scale) * var(--text-scale));
   scroll-behavior: smooth;
+  /* In-page jumps (#main, #archives, #history-title…) land below the pinned header: the
+   * compacted masthead on phones, the GOVPH top bar on desktop. */
+  scroll-padding-top: 4.5rem;
   -webkit-text-size-adjust: 100%;
 }
 
@@ -165,6 +168,43 @@ table th {
   box-shadow:
     0 0 0 2px #fff,
     0 0 0 4px var(--brand-600);
+}
+
+/* ===========================================================================
+   HIGH CONTRAST (top bar → Accessibility → High contrast; src/lib/a11y.ts)
+   =========================================================================== */
+/* The DICT government website template's high-contrast mode: white text on black, yellow links,
+ * no background pictures or tints, every edge drawn in white. Photographs and the seals stay as
+ * they are (they carry their own meaning); the faded decorative photos are hidden. Opt-in only:
+ * the site's default look is unchanged. */
+/* :where() keeps this catch-all at the specificity of "html.a11y-contrast body", so the link and
+ * control rules below (same specificity, later) win over it. */
+html.a11y-contrast body,
+html.a11y-contrast body :where(*:not(img, picture, source, svg, svg *)) {
+  background-color: #000 !important;
+  background-image: none !important;
+  color: #fff !important;
+  border-color: #fff !important;
+  box-shadow: none !important;
+  text-shadow: none !important;
+}
+html.a11y-contrast a,
+html.a11y-contrast a * {
+  color: #ff0 !important;
+  text-decoration: underline !important;
+}
+html.a11y-contrast button,
+html.a11y-contrast input,
+html.a11y-contrast select,
+html.a11y-contrast textarea {
+  border: 1px solid #fff !important;
+}
+html.a11y-contrast img[alt='']:not(.leaflet-tile) {
+  display: none !important;
+}
+html.a11y-contrast :focus-visible {
+  outline: 3px solid #0ff !important;
+  outline-offset: 2px !important;
 }
 
 .bg-brand-700 :focus-visible,

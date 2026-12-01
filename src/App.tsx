@@ -48,6 +48,11 @@ const ReportConcern = lazyNamed(() => import('./pages/ReportConcern'), 'ReportCo
 const Privacy = lazyNamed(() => import('./pages/Privacy'), 'Privacy');
 const Accessibility = lazyNamed(() => import('./pages/Accessibility'), 'Accessibility');
 const FOI = lazyNamed(() => import('./pages/FOI'), 'FOI');
+const CitizensCharter = lazyNamed(() => import('./pages/CitizensCharter'), 'CitizensCharter');
+const FAQ = lazyNamed(() => import('./pages/FAQ'), 'FAQ');
+const Sitemap = lazyNamed(() => import('./pages/Sitemap'), 'Sitemap');
+const SecurityPolicy = lazyNamed(() => import('./pages/WebsitePolicies'), 'SecurityPolicy');
+const IntellectualProperty = lazyNamed(() => import('./pages/WebsitePolicies'), 'IntellectualProperty');
 const NotFound = lazyNamed(() => import('./pages/NotFound'), 'NotFound');
 
 function AdminLoading() {
@@ -149,6 +154,11 @@ export function App() {
                   <Route path="/privacy" element={<Privacy />} />
                   <Route path="/accessibility" element={<Accessibility />} />
                   <Route path="/foi" element={<FOI />} />
+                  <Route path="/citizens-charter" element={<CitizensCharter />} />
+                  <Route path="/faq" element={<FAQ />} />
+                  <Route path="/sitemap" element={<Sitemap />} />
+                  <Route path="/security-policy" element={<SecurityPolicy />} />
+                  <Route path="/intellectual-property" element={<IntellectualProperty />} />
                   <Route path="*" element={<NotFound />} />
                 </Routes>
                 </React.Suspense>

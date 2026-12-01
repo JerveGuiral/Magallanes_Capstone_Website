@@ -201,7 +201,10 @@ export function MunicipalMap({
             className={
               expanded
                 ? 'fixed inset-2 z-[80] flex flex-col rounded-xl border border-hairline bg-white p-2 shadow-overlay sm:inset-6'
-                : 'relative rounded-xl border border-hairline bg-white p-2 shadow-card'
+                : /* `isolate`: Leaflet's panes and controls (z-index 400–1000) and the Map/Satellite
+                   * switch stay inside the map's own layer, under the pinned GOVPH bar (z-50),
+                   * instead of drawing over it while the page scrolls. */
+                  'relative isolate rounded-xl border border-hairline bg-white p-2 shadow-card'
             }
           >
             <div

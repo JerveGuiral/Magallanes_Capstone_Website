@@ -66,6 +66,49 @@ export function Picture({ name, alt, sizes, className = '', imgClassName = '', s
  * the same way, and previously shipped as a 195 KB PNG for what renders at
  * 44–96px. The 128px WebP is 6 KB.
  */
+/** The Great Seal of the Republic, for the standard national footer (DICT government website template). */
+export function RepublicSealImage({ className = '' }: { className?: string }) {
+  return (
+    <picture>
+      <source
+        type="image/webp"
+        srcSet="/img/republic-seal-64.webp 64w, /img/republic-seal-128.webp 128w, /img/republic-seal-256.webp 256w"
+        sizes="128px"
+      />
+      <img
+        src="/img/republic-seal-256.png"
+        alt="Seal of the Republic of the Philippines"
+        width={256}
+        height={256}
+        loading="lazy"
+        decoding="async"
+        className={className}
+      />
+    </picture>
+  );
+}
+
+/**
+ * The Transparency Seal (DBM, GAA Section 93). The government website template puts it on the
+ * main page at 250 x 250, linked to the Transparency page; the caller supplies the link.
+ */
+export function TransparencySealImage({ className = '' }: { className?: string }) {
+  return (
+    <picture>
+      <source type="image/webp" srcSet="/img/transparency-seal-250.webp 250w, /img/transparency-seal-500.webp 500w" sizes="250px" />
+      <img
+        src="/img/transparency-seal-500.png"
+        alt="Philippine Transparency Seal"
+        width={500}
+        height={500}
+        loading="lazy"
+        decoding="async"
+        className={className}
+      />
+    </picture>
+  );
+}
+
 export function SealImage({
   className = '',
   alt = '',

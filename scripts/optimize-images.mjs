@@ -31,6 +31,12 @@ const PLAN = {
   'mangrove-delta': { widths: [400, 800, 1264], fallback: 'jpeg', quality: 78 },
   'fish-landing': { widths: [400, 800, 1264], fallback: 'jpeg', quality: 78 },
   seal: { widths: [64, 128, 256], fallback: 'png', quality: 90 },
+  /* National seals the DICT government website template requires (GWTD v1.6): the Great Seal of
+   * the Republic in the standard footer, and the Transparency Seal on the homepage (250 x 250).
+   * Both public domain, from Wikimedia Commons ("Seal of the Philippines.svg", "Philippine
+   * Transparency seal.png"). */
+  'republic-seal': { widths: [64, 128, 256], fallback: 'png', quality: 90 },
+  'transparency-seal': { widths: [250, 500], fallback: 'png', quality: 90 },
 };
 
 /* Tourism photographs all come from the same source pool and are laid out the
