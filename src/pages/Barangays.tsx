@@ -49,7 +49,7 @@ export function Barangays() {
             {stats.map((s) => (
               <div key={s.label} className="card p-5">
                 <dt className="font-sans text-eyebrow uppercase text-ink-muted">{s.label}</dt>
-                <dd className="mt-2 font-display text-display-md font-extrabold tracking-[-0.02em] text-brand-800">
+                <dd className="mt-2 font-display text-display-md font-extrabold tracking-[-0.01em] text-brand-800">
                   {loading ? <span className="skeleton block h-8 w-24" /> : s.value}
                 </dd>
               </div>
@@ -154,7 +154,7 @@ export function Barangays() {
         </div>
       </section>
 
-      <div className="border-t border-hairline bg-surface-muted">
+      <div className="border-t border-hairline bg-white">
         <MunicipalMap
           title="Where the barangays are"
           description="Tap a pin or a name to see the punong barangay, the distance from the Municipal Hall, and directions."

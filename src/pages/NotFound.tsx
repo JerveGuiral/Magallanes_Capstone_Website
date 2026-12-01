@@ -33,12 +33,12 @@ export function NotFound() {
         <h1 id="not-found-title" className="mt-3 text-display-lg">
           Page not found
         </h1>
-        <p className="mt-1.5 text-[1.0625rem] italic text-brand-600" lang="ceb">
+        <p className="mt-1.5 text-base italic text-brand-600" lang="ceb">
           Wala makit-i ang panid nga imong gipangita.
         </p>
         <span className="mx-auto mt-4 block h-[3px] w-14 rounded-full bg-brand-400" aria-hidden="true" />
 
-        <p className="mt-5 text-[1.0625rem] leading-relaxed text-ink-muted">
+        <p className="mt-5 text-base leading-relaxed text-ink-muted">
           The page you&rsquo;re looking for doesn&rsquo;t exist, may have moved, or the link may be outdated. Try the
           homepage, or reach the Public Assistance Desk if you were following a link from another site.
         </p>

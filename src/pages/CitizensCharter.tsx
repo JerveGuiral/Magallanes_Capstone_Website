@@ -128,7 +128,7 @@ export function CitizensCharter() {
         </div>
       </section>
 
-      <section className="w-full border-t border-hairline bg-surface-muted py-14 lg:py-section" aria-labelledby="frontline-title">
+      <section className="w-full border-t border-hairline bg-white py-14 lg:py-section" aria-labelledby="frontline-title">
         <div className="container-page">
           <div className="flex flex-wrap items-end justify-between gap-5">
             <div id="frontline-title">
@@ -138,7 +138,7 @@ export function CitizensCharter() {
                 description={loading ? undefined : `${services.length} services, as posted by the municipal offices.`}
               />
             </div>
-            <Link to="/services" className="btn btn-secondary group bg-white">
+            <Link to="/services" className="btn btn-secondary group">
               Search the services
               <ArrowRightIcon className="h-4 w-4 transition-transform duration-150 ease-gov group-hover:translate-x-0.5" aria-hidden="true" />
             </Link>

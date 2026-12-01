@@ -34,7 +34,7 @@ export function TourismDetail() {
 
   return (
     <>
-      <div className="relative overflow-hidden border-b border-hairline bg-gradient-to-b from-surface-muted to-white">
+      <div className="relative overflow-hidden border-b border-hairline bg-white">
         <ShrineMotif className="pointer-events-none absolute -right-4 top-1 hidden h-44 w-56 text-brand-800/[0.06] md:block" />
 
         <div className="container-page relative py-10 lg:py-12">
@@ -68,7 +68,7 @@ export function TourismDetail() {
           </p>
 
           <h1 className="mt-2 max-w-3xl text-display-lg sm:text-display-xl">{destination.name}</h1>
-          <p className="mt-4 max-w-2xl text-[1.0625rem] leading-relaxed text-ink-muted">{destination.summary}</p>
+          <p className="mt-4 max-w-2xl text-base leading-relaxed text-ink-muted">{destination.summary}</p>
         </div>
       </div>
 

@@ -1,11 +1,12 @@
 import React from 'react';
 import { NavLink, useLocation, Link } from 'react-router-dom';
-import { MenuIcon, XIcon } from 'lucide-react';
+import { MenuIcon, XIcon, SearchIcon } from 'lucide-react';
 import { NAV_LINKS, SITE } from '../../data/site';
 import { SiteSearch } from '../search/SiteSearch';
 import { SocialLinks } from './SocialLinks';
 import { SealImage } from '../ui/Picture';
 import { PhilippineTime } from './PhilippineTime';
+import { openSiteSearch } from '../../lib/a11y';
 
 /**
  * The masthead of the DICT government website template: the seal, then "Republic of the
@@ -13,36 +14,47 @@ import { PhilippineTime } from './PhilippineTime';
  * menu lives in the dark top bar above it (UtilityBar), so there is one header and one menu.
  *
  *   · Desktop: the masthead scrolls away; the top bar, with the menu, stays pinned.
- *   · Phones and tablets: the top bar scrolls away and the masthead stays pinned, compacting
- *     once scrolled, with the search and the menu button.
+ *   · Phones and tablets: the masthead scrolls away too, and once it is out of view a slim bar
+ *     (seal, name, search, menu) slides in over the top of the page.
  *
- * Rendered straight into the page layout (no wrapper element): a sticky element only sticks
- * within its parent, and inside a header-sized wrapper it scrolled away with the wrapper.
+ * The slim bar is a fixed overlay, so showing it never changes the height of anything on the
+ * page. An earlier pinned masthead that shrank once scrolled did: the browser then shifted the
+ * scroll position to compensate, which crossed the threshold back, and the header flickered
+ * between its two sizes while scrolling.
  */
 export function Header() {
   const [open, setOpen] = React.useState(false);
   const [menuTop, setMenuTop] = React.useState(0);
   const mastheadRef = React.useRef<HTMLElement>(null);
+  const barRef = React.useRef<HTMLDivElement>(null);
   const { pathname } = useLocation();
 
-  /* Drives the compact state of the pinned phone masthead. Passive listener — this must never
-   * block scrolling. */
-  const [condensed, setCondensed] = React.useState(false);
+  /* The slim phone bar shows while the masthead is scrolled out of view above the screen. An
+   * IntersectionObserver reports only those crossings, never every scroll frame. */
+  const [showBar, setShowBar] = React.useState(false);
   React.useEffect(() => {
-    const onScroll = () => setCondensed(window.scrollY > 72);
-    onScroll();
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
+    const masthead = mastheadRef.current;
+    if (!masthead) return;
+    const observer = new IntersectionObserver(([entry]) => {
+      setShowBar(!entry.isIntersecting && entry.boundingClientRect.top < 0);
+    });
+    observer.observe(masthead);
+    return () => observer.disconnect();
   }, []);
 
   React.useEffect(() => setOpen(false), [pathname]);
 
-  /* The open phone menu covers the page below the masthead and scrolls on its own; the page
-   * behind it is locked. Its top is measured, because the masthead is taller at the top of the
-   * page than once compacted. */
+  /* The open phone menu covers the page below whichever header is showing — the masthead, or the
+   * slim bar once the masthead is scrolled away — and scrolls on its own; the page behind it is
+   * locked. */
   React.useEffect(() => {
     if (!open) return;
-    const place = () => setMenuTop(Math.max(0, mastheadRef.current?.getBoundingClientRect().bottom ?? 0));
+    const place = () => {
+      const bar = barRef.current?.getBoundingClientRect();
+      const masthead = mastheadRef.current?.getBoundingClientRect();
+      const barShowing = bar && bar.bottom > 0 && bar.top >= 0;
+      setMenuTop(Math.max(0, (barShowing ? bar.bottom : masthead?.bottom) ?? 0));
+    };
     place();
     const prev = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
@@ -68,46 +80,33 @@ export function Header() {
 
   return (
     <>
-      <header
-        ref={mastheadRef}
-        className={`sticky top-0 z-40 w-full border-b border-hairline bg-white/95 backdrop-blur transition-shadow duration-200 ease-gov lg:static lg:bg-white lg:backdrop-blur-none ${
-          condensed ? 'shadow-card lg:shadow-none' : ''
-        }`}
-      >
-        <div
-          className={`container-page flex items-center justify-between gap-6 transition-all duration-200 ease-gov lg:py-4 ${
-            condensed ? 'py-2' : 'py-4'
-          }`}
-        >
-          <NavLink to="/" className="flex items-center gap-3.5" aria-label="Municipality of Magallanes — home">
+      <header ref={mastheadRef} className="w-full border-b border-hairline bg-white">
+        <div className="container-page flex items-center justify-between gap-6 py-4">
+          <NavLink to="/" className="flex items-center gap-2.5 sm:gap-3.5" aria-label="Municipality of Magallanes — home">
             {/* The template caps the logo at 100px tall; this one is 80px on desktop. */}
             <SealImage
               alt="Municipal seal of Magallanes, Agusan del Norte"
               priority
-              className={`shrink-0 object-contain transition-all duration-200 ease-gov lg:h-20 lg:w-20 ${
-                condensed ? 'h-10 w-10' : 'h-14 w-14'
-              }`}
+              className="h-12 w-12 shrink-0 object-contain sm:h-14 sm:w-14 lg:h-20 lg:w-20"
             />
-            {/* The masthead lines of the government website template, in its order: "Republic of
-                the Philippines", a rule, the department (here the province), the agency name.
-                The compacted phone masthead keeps only the name. */}
+            {/* The masthead lines of the government website template, in its order and type:
+                "Republic of the Philippines" (14pt), a rule, the department, here the province
+                (12pt), and the agency name (24pt), in Trajan (Cinzel stands in). */}
             <span className="leading-tight">
               <span
-                className={`font-sans text-[0.625rem] font-bold uppercase tracking-[0.12em] text-ink-muted sm:text-[0.6875rem] lg:block ${
-                  condensed ? 'hidden' : 'block'
-                }`}
+                className="block font-masthead text-[0.625rem] font-bold uppercase tracking-[0.06em] text-[#222222] min-[360px]:whitespace-nowrap min-[400px]:text-[0.6875rem] sm:text-[0.8125rem] lg:text-[1.1667rem]"
               >
                 Republic of the Philippines
               </span>
               <span
-                className={`my-1 h-px w-full max-w-[15rem] bg-ink-muted/40 lg:my-1.5 lg:block ${condensed ? 'hidden' : 'block'}`}
+                className="my-1 block h-px w-full max-w-[15rem] bg-ink-muted/40 lg:my-1.5"
                 aria-hidden="true"
               />
               {/* Dropped on the narrowest phones (under 360px), where the name already takes two lines. */}
-              <span className={`text-xs text-ink-muted max-[359px]:!hidden sm:text-[0.8125rem] lg:block ${condensed ? 'hidden' : 'block'}`}>
+              <span className="block whitespace-nowrap font-masthead text-[0.6875rem] font-semibold text-ink-muted max-[359px]:!hidden min-[400px]:text-[0.75rem] sm:text-[0.875rem] lg:text-base">
                 Province of Agusan del Norte
               </span>
-              <span className="block font-display text-[0.9375rem] font-extrabold tracking-[-0.015em] text-brand-800 min-[360px]:text-[1.0625rem] sm:text-xl lg:text-2xl">
+              <span className="block font-masthead text-[1rem] font-bold leading-tight text-brand-800 min-[360px]:text-[1.125rem] sm:text-[1.375rem] lg:text-[2rem]">
                 Municipality of Magallanes
               </span>
             </span>
@@ -138,6 +137,47 @@ export function Header() {
           </div>
         </div>
       </header>
+
+      {/* ---- Slim phone bar, once the masthead is scrolled away ----
+          Hidden (and inert, so it cannot be tabbed into or read) until then. */}
+      <div
+        ref={barRef}
+        aria-hidden={!showBar}
+        {...(!showBar ? { inert: '' } : {})}
+        className={`fixed inset-x-0 top-0 z-40 border-b border-hairline bg-white/95 backdrop-blur transition-transform duration-200 ease-gov motion-reduce:transition-none lg:hidden ${
+          /* The shadow only while showing: slid up, it would still cast a faint line along the top edge. */
+          showBar ? 'translate-y-0 shadow-card' : '-translate-y-full'
+        }`}
+      >
+        <div className="container-page flex h-14 items-center justify-between gap-3">
+          <NavLink to="/" className="flex min-w-0 items-center gap-2.5" aria-label="Municipality of Magallanes — home">
+            <SealImage alt="" className="h-9 w-9 shrink-0 object-contain" />
+            <span className="truncate font-masthead text-[0.9375rem] font-bold text-brand-800">
+              Municipality of Magallanes
+            </span>
+          </NavLink>
+          <div className="flex shrink-0 items-center gap-2">
+            <button
+              type="button"
+              onClick={openSiteSearch}
+              className="grid h-10 w-10 place-items-center rounded-md border border-hairline text-ink-muted transition-colors duration-150 hover:border-brand-400 hover:text-brand-600"
+              aria-label="Search this website"
+            >
+              <SearchIcon className="h-4 w-4" aria-hidden="true" />
+            </button>
+            <button
+              type="button"
+              onClick={() => setOpen((v) => !v)}
+              className="grid h-10 w-10 place-items-center rounded-md border border-hairline text-brand-800 transition-colors duration-150 hover:border-brand-400 hover:bg-brand-50"
+              aria-expanded={open}
+              aria-controls="mobile-nav"
+              aria-label={open ? 'Close menu' : 'Open menu'}
+            >
+              {open ? <XIcon className="h-5 w-5" aria-hidden="true" /> : <MenuIcon className="h-5 w-5" aria-hidden="true" />}
+            </button>
+          </div>
+        </div>
+      </div>
 
       {/* ---- Phone and tablet menu ---- */}
       {open && (

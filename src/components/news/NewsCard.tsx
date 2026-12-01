@@ -81,7 +81,7 @@ export function NewsCard({ item }: NewsCardProps) {
   return (
     <Link to={`/news/${item.id}`} className="card card-interactive group flex h-full gap-5 p-5">
       <div className="flex w-16 shrink-0 flex-col items-center rounded-md bg-brand-50 py-3 text-center">
-        <span className="font-display text-[1.75rem] font-extrabold leading-none tracking-[-0.02em] text-brand-800">
+        <span className="font-display text-[1.75rem] font-extrabold leading-none tracking-[-0.01em] text-brand-800">
           {date ? String(date.getDate()).padStart(2, '0') : '—'}
         </span>
         <span className="mt-1 font-sans text-[0.625rem] font-bold uppercase tracking-[0.1em] text-accent-800">

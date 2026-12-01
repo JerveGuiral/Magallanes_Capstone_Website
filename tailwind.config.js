@@ -158,28 +158,26 @@ export default {
         hairline: '#ECE7E6',
       },
 
+      /* The fonts of the DICT government website template (GWTD v1.6): Verdana, Arial or Tahoma for
+       * the content and Arial for the top bar menu, so every text font is Arial: built into every
+       * computer and phone, nothing to download. The masthead lines are Trajan Pro in the template;
+       * Trajan is a paid Adobe font, so Cinzel, the free typeface drawn after the same Roman
+       * capitals, stands in for it (Trajan Pro first, for computers that have it). */
       fontFamily: {
-        /* Playfair Display: a warm transitional serif with real character in
-         * headlines ("Welcome to Magallanes") — matched to the approved
-         * reference design, which leads with serif display type rather than
-         * the previous all-sans "Coastal Authority" system. */
-        display: ['"Playfair Display"', 'Georgia', 'serif'],
-        /* Plus Jakarta Sans: a friendly, rounded, highly legible UI sans for
-         * body copy, nav and form controls — warm beside the rose, and it
-         * recedes behind the serif instead of competing. */
-        sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
-        /* Restricted to data: reference numbers, IDs, timestamps, figures.
-         * Never labels or eyebrows. */
-        mono: ['"IBM Plex Mono"', 'ui-monospace', 'monospace'],
+        display: ['Arial', '"Helvetica Neue"', 'Helvetica', 'sans-serif'],
+        sans: ['Arial', '"Helvetica Neue"', 'Helvetica', 'sans-serif'],
+        masthead: ['"Trajan Pro"', 'Cinzel', '"Times New Roman"', 'serif'],
+        /* Restricted to data: reference numbers, IDs, timestamps. A system font, nothing to download. */
+        mono: ['Consolas', '"Courier New"', 'ui-monospace', 'monospace'],
       },
 
       /* Modular scale, ratio ~1.25, tightening tracking as size grows. */
       fontSize: {
-        'display-2xl': ['clamp(2.5rem, 1.6rem + 3.4vw, 4rem)', { lineHeight: '1.06', letterSpacing: '-0.025em', fontWeight: '700' }],
-        'display-xl': ['clamp(2rem, 1.4rem + 2.2vw, 3rem)', { lineHeight: '1.1', letterSpacing: '-0.022em', fontWeight: '700' }],
-        'display-lg': ['clamp(1.625rem, 1.25rem + 1.4vw, 2.25rem)', { lineHeight: '1.15', letterSpacing: '-0.018em', fontWeight: '700' }],
-        'display-md': ['clamp(1.375rem, 1.15rem + 0.8vw, 1.75rem)', { lineHeight: '1.22', letterSpacing: '-0.014em', fontWeight: '700' }],
-        'display-sm': ['1.1875rem', { lineHeight: '1.3', letterSpacing: '-0.008em', fontWeight: '600' }],
+        'display-2xl': ['clamp(2.5rem, 1.6rem + 3.4vw, 4rem)', { lineHeight: '1.06', letterSpacing: '-0.012em', fontWeight: '700' }],
+        'display-xl': ['clamp(2rem, 1.4rem + 2.2vw, 3rem)', { lineHeight: '1.1', letterSpacing: '-0.01em', fontWeight: '700' }],
+        'display-lg': ['clamp(1.625rem, 1.25rem + 1.4vw, 2.25rem)', { lineHeight: '1.15', letterSpacing: '-0.008em', fontWeight: '700' }],
+        'display-md': ['clamp(1.375rem, 1.15rem + 0.8vw, 1.75rem)', { lineHeight: '1.22', letterSpacing: '-0.005em', fontWeight: '700' }],
+        'display-sm': ['1.1875rem', { lineHeight: '1.3', letterSpacing: '0', fontWeight: '700' }],
         eyebrow: ['0.75rem', { lineHeight: '1.4', letterSpacing: '0.1em', fontWeight: '700' }],
         micro: ['0.6875rem', { lineHeight: '1.45', letterSpacing: '0.04em' }],
       },

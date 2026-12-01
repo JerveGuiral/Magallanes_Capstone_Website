@@ -174,7 +174,7 @@ export function About() {
                   <Icon className="h-5 w-5" />
                 </span>
                 <div className="card flex-1 p-5">
-                  <p className="font-display text-[1.75rem] font-extrabold leading-none tracking-[-0.02em] text-brand-600">{year}</p>
+                  <p className="font-display text-[1.75rem] font-extrabold leading-none tracking-[-0.01em] text-brand-600">{year}</p>
                   <h3 className="mt-2 font-sans text-[1rem] font-bold text-brand-800">{title}</h3>
                   <p className="mt-1 text-[0.9375rem] leading-relaxed text-ink-muted">{detail}</p>
                 </div>
@@ -198,7 +198,7 @@ export function About() {
               ].map(({ label, text }) => (
                 <div key={label} className="card p-6">
                   <p className="font-sans text-eyebrow uppercase text-accent-700">{label}</p>
-                  <p className="mt-3 font-display text-lg leading-relaxed text-brand-800">{text}</p>
+                  <p className="mt-3 text-base leading-relaxed text-brand-800">{text}</p>
                 </div>
               ))}
             </div>
@@ -207,7 +207,7 @@ export function About() {
       )}
 
       {/* ---- Heritage: the Bitaug tree ---- */}
-      <section className="relative w-full overflow-hidden bg-surface-muted py-14 lg:py-section" aria-labelledby="heritage-title">
+      <section className="relative w-full overflow-hidden border-t border-hairline bg-white py-14 lg:py-section" aria-labelledby="heritage-title">
         <ShrineMotif className="pointer-events-none absolute -right-8 top-4 hidden h-56 w-72 text-brand-200 md:block" />
         <div className="container-page relative grid items-center gap-10 lg:grid-cols-[1fr_1fr] lg:gap-16">
           <figure>

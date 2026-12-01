@@ -37,7 +37,7 @@ const ACTIONS: Action[] = [
  */
 export function QuickActions() {
   return (
-    <section className="relative w-full bg-surface-muted pb-14 lg:pb-16" aria-labelledby="quick-actions-title">
+    <section className="relative w-full bg-white pb-14 lg:pb-16" aria-labelledby="quick-actions-title">
       <div className="container-page">
         <div className="relative z-10 -mt-20 rounded-3xl bg-white p-5 shadow-raised ring-1 ring-brand-100 sm:p-8 lg:-mt-24 lg:p-10">
           <AdvisoryCard inset />
@@ -46,7 +46,7 @@ export function QuickActions() {
             <h2 id="quick-actions-title" className="text-display-md text-brand-800 sm:text-display-lg">
               What do you need today?
             </h2>
-            <p className="text-[1.0625rem] italic text-brand-600" lang="ceb">
+            <p className="text-base italic text-brand-600" lang="ceb">
               Unsa&apos;y imong kinahanglan karon?
             </p>
           </div>

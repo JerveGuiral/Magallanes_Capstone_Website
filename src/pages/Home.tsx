@@ -145,7 +145,7 @@ export function Home() {
       </section>
 
       {/* ---- Frontline services ---- */}
-      <section className="w-full bg-surface-muted py-14 lg:py-section" aria-labelledby="quick-services-title">
+      <section className="w-full border-t border-hairline bg-white py-14 lg:py-section" aria-labelledby="quick-services-title">
         <div className="container-page">
           <div className="flex flex-wrap items-end justify-between gap-5">
             <div id="quick-services-title">
@@ -258,7 +258,7 @@ export function Home() {
               <h2 id="life-title" className="text-display-lg text-brand-800">
                 Life in Magallanes
               </h2>
-              <p className="mt-2 max-w-xl text-[1.0625rem] leading-relaxed text-ink-muted">
+              <p className="mt-2 max-w-xl text-base leading-relaxed text-ink-muted">
                 The bay, the shrine, the market and the parish — places our people know by heart.
                 Join the town fiesta every October.
               </p>
@@ -326,7 +326,7 @@ export function Home() {
       {/* ---- Public assistance ----
           A light band so the page doesn't end in two dark slabs
           (this and the footer). */}
-      <section className="w-full bg-surface-muted py-14 lg:py-section" aria-labelledby="help-desk-title">
+      <section className="w-full border-t border-hairline bg-white py-14 lg:py-section" aria-labelledby="help-desk-title">
         <div className="container-page grid gap-10 lg:grid-cols-[1fr_1.15fr] lg:gap-14">
           <div>
             <div id="help-desk-title">

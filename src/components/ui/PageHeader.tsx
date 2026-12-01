@@ -82,7 +82,7 @@ export function PageHeader({
               {title}
             </h1>
             <span className="mt-4 block h-1 w-16 rounded-full bg-fiesta-400" aria-hidden="true" />
-            <p className="mt-4 max-w-2xl text-[1.0625rem] leading-relaxed text-white/90 [text-shadow:0_1px_10px_rgba(0,0,0,0.5)]">
+            <p className="mt-4 max-w-2xl text-base leading-relaxed text-white/90 [text-shadow:0_1px_10px_rgba(0,0,0,0.5)]">
               {description}
             </p>
           </div>

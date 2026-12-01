@@ -73,7 +73,7 @@ export function Tourism() {
                 <h3 className="mt-2 font-display text-display-md leading-tight text-brand-800 transition-colors duration-150 group-hover:text-brand-600">
                   {featured.name}
                 </h3>
-                <p className="mt-3 text-[1.0625rem] leading-relaxed text-ink">{featured.summary}</p>
+                <p className="mt-3 text-base leading-relaxed text-ink">{featured.summary}</p>
 
                 <dl className="mt-5 grid gap-4 border-t border-hairline pt-4 sm:grid-cols-2">
                   <div>
@@ -168,7 +168,7 @@ export function Tourism() {
               {FESTIVALS.map((f) => (
                 <li key={f.name} className="flex gap-5 border-b border-hairline p-5 last:border-b-0">
                   <div className="flex w-16 shrink-0 flex-col items-center rounded-md bg-accent-50 py-2.5 text-center">
-                    <span className="font-display text-[1.75rem] font-extrabold leading-none tracking-[-0.02em] text-brand-800">
+                    <span className="font-display text-[1.75rem] font-extrabold leading-none tracking-[-0.01em] text-brand-800">
                       {f.day}
                     </span>
                     <span className="mt-1 font-sans text-[0.625rem] font-bold uppercase tracking-[0.1em] text-brand-600">
@@ -222,7 +222,7 @@ export function Tourism() {
           Rosario) and the Wikimedia Commons photo caption (opened 2017); stalls go through the
           MEEDMO (BPLO checklist). Stay — Waze ("Horizon Bay Resort & Events Place", P-4 Brgy. Sto.
           Niño) and the 2023 DOT-accredited list (Detourista). Same facts the chatbot gives. */}
-      <section className="w-full bg-surface-muted py-14 lg:py-section" aria-labelledby="essentials-title">
+      <section className="w-full border-t border-hairline bg-white py-14 lg:py-section" aria-labelledby="essentials-title">
         <div className="container-page">
           <div id="essentials-title">
             <SectionHeading title="Visitor essentials" description="Where to shop for fresh food and where to stay overnight." />

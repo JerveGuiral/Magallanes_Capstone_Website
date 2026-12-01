@@ -66,7 +66,7 @@ export function BidsAwards() {
         aside={
           !loading && bids.length > 0 ? (
             <div className="rounded-lg border border-hairline bg-white px-5 py-4 text-center shadow-subtle">
-              <p className="font-display text-display-md font-extrabold tracking-[-0.02em] text-accent-700">{openCount}</p>
+              <p className="font-display text-display-md font-extrabold tracking-[-0.01em] text-accent-700">{openCount}</p>
               <p className="mt-0.5 font-sans text-eyebrow uppercase text-ink-muted">
                 Open for bidding
               </p>

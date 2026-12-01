@@ -4,6 +4,7 @@ import { ACCESS_KEYS } from '../../lib/a11y';
 import { UtilityBar } from './UtilityBar';
 import { Header } from './Header';
 import { Footer } from './Footer';
+import { ProductsServices } from './ProductsServices';
 import { ChatWidget } from '../ChatWidget';
 import { RouteTransition } from '../ui/RouteTransition';
 
@@ -76,6 +77,7 @@ export function Layout({ children }: LayoutProps) {
       <Header />
       <main id="main" className="w-full flex-1">
         {children}
+        <ProductsServices />
       </main>
       <Footer />
       <ChatWidget />

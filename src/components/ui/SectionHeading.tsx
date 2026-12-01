@@ -43,7 +43,7 @@ export function SectionHeading({
       )}
       <Tag className={`mt-2.5 text-display-md sm:text-display-lg ${dark ? 'text-white' : 'text-brand-800'}`}>{title}</Tag>
       {description && (
-        <p className={`mt-3.5 text-[1.0625rem] leading-relaxed ${dark ? 'text-brand-50' : 'text-ink-muted'}`}>
+        <p className={`mt-3.5 text-base leading-relaxed ${dark ? 'text-brand-50' : 'text-ink-muted'}`}>
           {description}
         </p>
       )}

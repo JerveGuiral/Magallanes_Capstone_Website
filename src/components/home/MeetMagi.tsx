@@ -93,7 +93,7 @@ export function MeetMagi() {
                 </div>
               </div>
 
-              <p className="mt-6 max-w-2xl text-[1.0625rem] leading-relaxed text-ink-muted">
+              <p className="mt-6 max-w-2xl text-base leading-relaxed text-ink-muted">
                 Magi answers questions about permits, the civil registry, health services, officials, office hours
                 and tourist spots — any time, in English or Bisaya. Its name comes from Magallanes, and it is drawn
                 after the Magellan Shrine in Poblacion, the 1872 marker of the 1521 Mass.

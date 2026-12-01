@@ -134,7 +134,7 @@ export function Hero() {
               </span>
             </div>
 
-            <p className="mt-7 max-w-xl text-[1.0625rem] leading-relaxed text-ink-muted">
+            <p className="mt-7 max-w-xl text-base leading-relaxed text-ink-muted">
               The Municipal Hall in Poblacion serves residents of all eight barangays — from business permits and
               the civil registry to health, social welfare and disaster preparedness.
             </p>

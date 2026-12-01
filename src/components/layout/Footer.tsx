@@ -145,7 +145,7 @@ export function Footer() {
             <span className="grid h-20 w-20 shrink-0 place-items-center rounded-full bg-white shadow-card ring-4 ring-white/60">
               <SealImage alt="Municipal seal of Magallanes" className="h-16 w-16 object-contain" />
             </span>
-            <p className="font-display text-xl font-extrabold leading-tight tracking-[-0.015em] text-brand-800">
+            <p className="font-masthead text-xl font-bold leading-tight text-brand-800">
               Municipality of
               <br />
               Magallanes

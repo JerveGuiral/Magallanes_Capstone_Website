@@ -21,20 +21,23 @@ colors:
   surface-sunken: "#F3F0EF"
   hairline: "#ECE7E6"
 typography:
+  masthead:
+    fontFamily: "'Trajan Pro', Cinzel, 'Times New Roman', serif"
+    fontWeight: 700
   display:
-    fontFamily: "'Playfair Display', Georgia, serif"
+    fontFamily: "Arial, 'Helvetica Neue', Helvetica, sans-serif"
     fontWeight: 700
   body:
-    fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif"
-    fontSize: "1.0625rem"
+    fontFamily: "Arial, 'Helvetica Neue', Helvetica, sans-serif"
+    fontSize: "1rem"
     lineHeight: 1.65
   label:
-    fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif"
+    fontFamily: "Arial, 'Helvetica Neue', Helvetica, sans-serif"
     fontSize: "0.75rem"
     fontWeight: 700
     letterSpacing: "0.1em"
   mono:
-    fontFamily: "'IBM Plex Mono', ui-monospace, monospace"
+    fontFamily: "Consolas, 'Courier New', ui-monospace, monospace"
 rounded:
   md: "8px"
   xl: "16px"
@@ -68,22 +71,25 @@ The source of truth for every value is `tailwind.config.js`, mirrored as CSS var
 | `fiesta` (seal gold) | 300 `#FFD45C` · 400 `#F7C325` · 700 `#8A6200` · 100 `#FFF1C7` | Stat figures on the blue band, highlight underlines, term chips. Text *on* gold is always `brand-900`. |
 | `sky` | (unchanged) | Kept for a few older call sites; new code uses `brand`. |
 | `ink` | `#2A2326` · muted `#6B5F64` · subtle `#76696F` | Body text and metadata. Warm greys. |
-| `surface` | white · muted `#FAF8F7` · sunken `#F3F0EF` · hairline `#ECE7E6` | Page, alternating off-white band, wells, borders. Always neutral. |
+| `surface` | white · muted `#FAF8F7` · sunken `#F3F0EF` · hairline `#ECE7E6` | Page and every content section (white only), the footer band, wells, borders. Always neutral. |
 | `alert` | `#B3261E` | MDRRMO advisories and genuine errors only, always with an icon and a label so it is never mistaken for the seal red. |
 
 ### Rules
 
-- **No dark slabs.** No navy or near-black backgrounds. At most one blue band (`.band-brand`) per page. The homepage uses it for the stats; About uses it for the profile card header.
-- **One exception: the GOVPH top bar.** The thin bar at the very top of every page is dark grey `#222222` with white text, because that is how the DICT government website template (GWTD v1.6) defines it, and the panel required the site to follow that standard. It is also the site's only navigation menu, as in the template: GOVPH, then Home, About, Citizen's Charter, Services, Transparency, Government (dropdown), Tourism, News, Contact Us, then Search and the Accessibility menu (text size, high contrast, skip links). On desktop it stays pinned while scrolling; on phones the masthead is pinned instead and the menu opens from its button. There is no second, light navigation bar: two stacked menus read as two headers. Nothing else on the site goes dark; high contrast (white on black, yellow links) is an opt-in accessibility mode, not part of the design.
+- **No dark slabs.** No navy or near-black backgrounds. No full-width blue band in the content area either: `.band-brand` is for small surfaces only (About's profile card header, the chat window header).
+- **One exception: the GOVPH top bar.** The thin bar at the very top of every page is dark grey `#222222` with white text, because that is how the DICT government website template (GWTD v1.6) defines it, and the panel required the site to follow that standard. It is also the site's only navigation menu, as in the template: GOVPH, then Home, About, Citizen's Charter, Services, Transparency, Government (dropdown), Tourism, News, Contact Us, then Search and the Accessibility menu (text size, high contrast, skip links). On desktop it stays pinned while scrolling. On phones the full masthead scrolls away and a slim fixed bar (seal, name, search, menu) slides in once it is out of view. Never make a pinned header change height on scroll: the browser re-anchors the scroll position, which flips the header back and forth (the Dec 2026 phone flicker). There is no second, light navigation bar: two stacked menus read as two headers. Nothing else on the site goes dark; high contrast (white on black, yellow links) is an opt-in accessibility mode, not part of the design.
 - **Government website template elements** (GWTD v1.6) stay on every page: the GOVPH top bar; the masthead lines "Republic of the Philippines" / rule / province / municipality, with the seal at most 100px tall; Philippine Standard Time; the Transparency Seal on the homepage; the agency footer links (Downloads, Archives, Site map, FAQ, Helpdesk); and the standard footer with the Republic seal, the public-domain statement, the user policies (privacy, security, intellectual property), About GOVPH and Government Links. Both footer parts share one background, separated by a rule, so they read as one footer; each link appears in it once.
 - **Verified contrast.** Every text/background pair in use clears WCAG 2.1 AA (4.5:1 text, 3:1 large text, icons and focus ring). Last checked with a script on 10 Nov 2026 (18 pairs), for example white on `brand-600` 5.2:1, `brand-800` on the off-white band 6.6:1, `brand-600` on the sunken well 4.6:1, `seal-600` red text on white 5.0:1, gold `#FFD45C` figures on `brand-600` 3.7:1 (large text only), `brand-50` on `brand-600` 4.8:1. Re-check any new pair before it ships.
 - **Rotate the four tones.** Icon tiles (`.icon-tile` + `.tone-blue | -green | -gold | -red`) rotate through the seal's four colours so a grid never reads as one grey block.
 
 ## Typography
 
-- **Display:** Playfair Display for every heading, upright, never italic for headings.
-- **Body / UI:** Plus Jakarta Sans at 17px, line-height 1.65. It is friendly and rounded.
-- **Mono:** IBM Plex Mono only for reference numbers and IDs. Dates, fees, phone numbers and figures use the sans face with `tabular-nums`.
+The type follows the DICT government website template (GWTD v1.6), changed in Dec 2026 at the panel's request (it replaced Playfair Display and Plus Jakarta Sans).
+
+- **Masthead:** the template's Trajan Pro, with Cinzel (Google Fonts, free) standing in. Only the masthead lines use it ("Republic of the Philippines" 14pt, the province 12pt, "Municipality of Magallanes" 24pt on desktop), plus the slim phone bar and the footer name. It is the only font the site downloads.
+- **Display:** Arial bold for every heading, upright, never italic for headings. Little negative tracking: Arial bold cramps quickly.
+- **Body / UI:** Arial at 16px (12pt, the top of the template's 10–12pt content range) on every screen, line-height 1.65, including the top bar menu. No screen-size scaling: visitors enlarge it with Text size in the Accessibility menu. Intro and summary paragraphs are 16px too; only headings are larger.
+- **Mono:** a system monospace, only for reference numbers and IDs. Dates, fees, phone numbers and figures use the sans face with `tabular-nums`.
 - **Bisaya lines** (e.g. *Unsa'y imong kinahanglan karon?*) are set in italic seal blue with `lang="ceb"`.
 
 ## Signature elements
@@ -95,7 +101,8 @@ The source of truth for every value is `tailwind.config.js`, mirrored as CSS var
 ## Layout and depth
 
 - Page frame `.container-page`: 78rem max, 1 / 1.5 / 2rem side padding.
-- Sections alternate between white and the off-white band (`surface-muted`), with one blue band and photo bands for rhythm.
+- **White content area.** The DICT government website template allows only a white (#FFFFFF) content background, so every section between the masthead and the footer is white, separated by hairline rules; rhythm comes from the photo banners, cards and spacing. The off-white `surface-muted` is for the footer, cards and wells, never a full-width content section.
+- **Products and services on every content page** (`ProductsServices`, above the footer), as the template requires; left off Home, Services and the Citizen's Charter, which already show the services in full.
 - Cards: white, `rounded-2xl`, hairline border, soft neutral warm-grey shadows (`shadow-card`, `shadow-raised`). Clickable cards lift 3px and glow on hover (`.card-interactive`, `shadow-glow`).
 - Buttons: seal-blue `btn-primary`, often `rounded-full`. All buttons press down 1px on click.
 
