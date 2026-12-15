@@ -98,4 +98,5 @@ Setup:
 
 ## Deployment
 
-The website runs on Vercel and the chat server on Render; see [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
+The website runs on Vercel and the chat server on Render. Both can also run on the LGU's own server and domain. See
+[docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).

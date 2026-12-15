@@ -44,3 +44,11 @@ venv/
 .venv/
 env/
 .pytest_cache/
+
+# AI and design tooling used while building the site (kept locally, not part of the system)
+.claude/
+.agents/
+.codeartsdoer/
+.impeccable/
+skills-lock.json
+.mcp.json
