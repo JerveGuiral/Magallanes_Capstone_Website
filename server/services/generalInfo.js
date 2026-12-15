@@ -306,8 +306,8 @@ export const GENERAL_INTENTS = [
       'Unsa ang numero sa Mayor\'s Office?', 'Kinsa akong matawagan sa munisipyo?', 'Naa bay cellphone number ang munisipyo?',
       'Does the LGU have a Facebook page?', 'What is the Facebook page of Magallanes?', 'Unsa ang Facebook page sa munisipyo?',
     ],
-    english: `Mayor's Office contact person: ${MAYORS_OFFICE.contactPerson}, ${MAYORS_OFFICE.phone}\nMayor's Office email: ${MAYOR_EMAIL}\nVice Mayor & Sangguniang Bayan email: ${SB_EMAIL}\nFacebook page: ${FACEBOOK_PAGE}\n\nYou can also visit the Municipal Hall in Poblacion, or send a concern through the Report a Concern page of this website.\n\nFor emergencies:\n${HOTLINES_EN}`,
-    bisaya: `Contact person sa Mayor's Office: ${MAYORS_OFFICE.contactPerson}, ${MAYORS_OFFICE.phone}\nEmail sa Mayor's Office: ${MAYOR_EMAIL}\nEmail sa Vice Mayor ug Sangguniang Bayan: ${SB_EMAIL}\nFacebook page: ${FACEBOOK_PAGE}\n\nPwede sad ka moadto sa Municipal Hall sa Poblacion, o magpadala og concern pinaagi sa Report a Concern page niining website.\n\nKung emergency:\n${HOTLINES_CEB}`,
+    english: `Mayor's Office phone: ${MAYORS_OFFICE.phone}\nMayor's Office email: ${MAYOR_EMAIL}\nVice Mayor & Sangguniang Bayan email: ${SB_EMAIL}\nFacebook page: ${FACEBOOK_PAGE}\n\nYou can also visit the Municipal Hall in Poblacion, or send a concern through the Report a Concern page of this website.\n\nFor emergencies:\n${HOTLINES_EN}`,
+    bisaya: `Numero sa Mayor's Office: ${MAYORS_OFFICE.phone}\nEmail sa Mayor's Office: ${MAYOR_EMAIL}\nEmail sa Vice Mayor ug Sangguniang Bayan: ${SB_EMAIL}\nFacebook page: ${FACEBOOK_PAGE}\n\nPwede sad ka moadto sa Municipal Hall sa Poblacion, o magpadala og concern pinaagi sa Report a Concern page niining website.\n\nKung emergency:\n${HOTLINES_CEB}`,
   },
   // Reporting a problem in the barangay (src/pages/ReportConcern.tsx: concern types, reference
   // number, routed within one working day).
@@ -418,8 +418,8 @@ export const GENERAL_INTENTS = [
       'Ipakonektar ko sa empleyado', 'Gusto ko makigsulti sa tinuod nga tawo', 'Pwede bang makausap ang tao?',
       'Human please', 'Real person please', 'I want to file a complaint with a person',
     ],
-    english: `I'm an automated assistant, so I can't connect you to a person directly. You can call the Mayor's Office contact person, ${MAYORS_OFFICE.contactPerson}, at ${MAYORS_OFFICE.phone}, email the Mayor's Office at ${MAYOR_EMAIL}, visit the Municipal Hall in Poblacion during office hours, or send your concern through the Report a Concern page of this website.`,
-    bisaya: `Automated assistant ra ko, mao nga dili ko makakonektar nimo direkta sa tawo. Pwede ka motawag sa contact person sa Mayor's Office nga si ${MAYORS_OFFICE.contactPerson} sa ${MAYORS_OFFICE.phone}, mo-email sa Mayor's Office sa ${MAYOR_EMAIL}, moadto sa Municipal Hall sa Poblacion sa oras sa opisina, o magpadala sa imong concern pinaagi sa Report a Concern page niining website.`,
+    english: `I'm an automated assistant, so I can't connect you to a person directly. You can call the Mayor's Office at ${MAYORS_OFFICE.phone}, email it at ${MAYOR_EMAIL}, visit the Municipal Hall in Poblacion during office hours, or send your concern through the Report a Concern page of this website.`,
+    bisaya: `Automated assistant ra ko, mao nga dili ko makakonektar nimo direkta sa tawo. Pwede ka motawag sa Mayor's Office sa ${MAYORS_OFFICE.phone}, mo-email niini sa ${MAYOR_EMAIL}, moadto sa Municipal Hall sa Poblacion sa oras sa opisina, o magpadala sa imong concern pinaagi sa Report a Concern page niining website.`,
   },
   {
     name: 'smalltalk.language',

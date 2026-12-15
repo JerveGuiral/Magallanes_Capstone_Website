@@ -105,7 +105,7 @@ function splitUnits(answer) {
       units.push({ text: line, item: true, heading, line: lineNo });
       continue;
     }
-    // Not after an initial or an abbreviation: "Cheryl S. Altura", "Sec. 250", "Hon. Cesar".
+    // Not after an initial or an abbreviation: "Juan S. Cruz", "Sec. 250", "Hon. Cesar".
     const sentences = line.split(/(?<![\s(][A-Z]\.)(?<!\b(?:Sec|No|Nos|Hon|Dr|Engr|Mr|Mrs|Ms|St|Ave|Brgy|Jr|Sr|Inc|vs|Art|Atty|Gov|Sto|Sta|Rep)\.)(?<=[.!?])\s+(?=[A-Z"“(•])/);
     heading = -1;
     for (const s of sentences) {

@@ -11,14 +11,14 @@ export const SITE = {
 /**
  * Public contact details, used by every page that shows them (footer, Contact, Home, FOI,
  * Privacy, Tourism). Source: the Mayor's Office contact card supplied by the LGU (Oct 2026);
- * the chatbot uses the same values (server/services/officials.js). Only the contact person and
- * email the card marks for public use are listed.
+ * the chatbot uses the same values (server/services/officials.js). Only the office number and the
+ * email the card marks for public use are listed; no staff names.
  */
 export const LGU_CONTACT = {
   address: 'Municipal Hall, Barangay Poblacion, Magallanes, Agusan del Norte 8604',
   phone: '0948-623-6977',
   phoneHref: 'tel:+639486236977',
-  phoneLabel: "Mayor's Office (Cheryl S. Altura)",
+  phoneLabel: "Mayor's Office",
   email: 'mayorsoffice2019.magallanesadn@gmail.com',
   sbEmail: '17sbmagallanes@gmail.com',
   emergency: '911',

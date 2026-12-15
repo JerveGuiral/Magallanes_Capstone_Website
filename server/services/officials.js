@@ -12,16 +12,15 @@ const MAYOR = { name: 'Cesar C. Cumba, Jr.', email: 'mayorsoffice2019.magallanes
 const VICE_MAYOR = { name: 'Reynaldo T. Salon', email: '17sbmagallanes@gmail.com' };
 export const SB_EMAIL = '17sbmagallanes@gmail.com';
 
-// From the Mayor's Office contact card supplied by the LGU (Oct 2026). Only the contact person
-// and email the card marks for public use are published; the other staff numbers and personal
-// email on the card are left out on purpose.
+// From the Mayor's Office contact card supplied by the LGU (Oct 2026). Only the office number
+// and the email the card marks for public use are published; staff names, the other staff
+// numbers and the personal email on the card are left out on purpose.
 export const MAYORS_OFFICE = {
   email: MAYOR.email,
-  contactPerson: 'Cheryl S. Altura',
   phone: '0948-623-6977',
 };
-const MAYORS_OFFICE_CALL = `call the Mayor's Office contact person, ${MAYORS_OFFICE.contactPerson}, at ${MAYORS_OFFICE.phone}`;
-const MAYORS_OFFICE_CALL_CEB = `tawag sa contact person sa Mayor's Office nga si ${MAYORS_OFFICE.contactPerson} sa ${MAYORS_OFFICE.phone}`;
+const MAYORS_OFFICE_CALL = `call ${MAYORS_OFFICE.phone}`;
+const MAYORS_OFFICE_CALL_CEB = `motawag sa ${MAYORS_OFFICE.phone}`;
 const SB_MEMBERS = [
   'Keefe Blue R. Leonar',
   'James T. Cuta',
