@@ -4,6 +4,11 @@ The municipal website of Magallanes, Agusan del Norte, with **Magi**, a bilingua
 embedded on every page. Capstone project of Jimuel N. Amuto, Jerve S. Guiral and Ma. Ereca Albiba (BS Information
 Technology), advised by Mary Jun M. Palima and Ronald O. Monzon.
 
+| If you are… | Read |
+|---|---|
+| LGU staff updating the website or training Magi | **[Admin Guide](docs/ADMIN-GUIDE.md)** |
+| Setting up hosting, the domain or the chat server | [Deployment guide](docs/DEPLOYMENT.md) |
+
 ## How it works
 
 ```
